@@ -1,0 +1,65 @@
+pomcpow-h seed 51: ret    8.90 coll 0 goal 1 stops 3 blocks 25 (16.6 s)
+pomcpow-h seed 52: ret    9.32 coll 0 goal 1 stops 3 blocks 23 (9.7 s)
+pomcpow-h seed 53: ret    8.84 coll 0 goal 1 stops 2 blocks 24 (9.9 s)
+pomcpow-h seed 54: ret    9.75 coll 0 goal 1 stops 1 blocks 22 (8.3 s)
+pomcpow-h seed 55: ret    7.83 coll 0 goal 1 stops 8 blocks 29 (12.0 s)
+pomcpow-h seed 56: ret   10.22 coll 0 goal 1 stops 0 blocks 20 (8.9 s)
+pomcpow-h seed 57: ret    7.06 coll 0 goal 1 stops 4 blocks 30 (12.3 s)
+pomcpow-h seed 58: ret    9.14 coll 0 goal 1 stops 3 blocks 24 (10.1 s)
+pomcpow-h seed 59: ret    7.60 coll 0 goal 1 stops 5 blocks 29 (12.9 s)
+pomcpow-h seed 60: ret    8.90 coll 0 goal 1 stops 2 blocks 24 (11.7 s)
+pomcpow-h seed 61: ret   10.17 coll 0 goal 1 stops 1 blocks 21 (8.8 s)
+pomcpow fallback #1: all belief samples terminal -> :slow
+pomcpow-h seed 62: ret   10.10 coll 0 goal 1 stops 1 blocks 21 (9.4 s)
+pomcpow-h seed 63: ret    8.03 coll 0 goal 1 stops 6 blocks 28 (12.7 s)
+pomcpow-h seed 64: ret    8.53 coll 0 goal 1 stops 2 blocks 24 (10.2 s)
+pomcpow-h seed 65: ret    9.90 coll 0 goal 1 stops 1 blocks 21 (10.0 s)
+pomcpow-h seed 66: ret  -40.90 coll 1 goal 0 stops 1 blocks 14 (7.1 s)
+pomcpow-h seed 67: ret    9.76 coll 0 goal 1 stops 0 blocks 21 (8.2 s)
+pomcpow-h seed 68: ret   10.06 coll 0 goal 1 stops 1 blocks 21 (8.4 s)
+pomcpow-h seed 69: ret    9.63 coll 0 goal 1 stops 3 blocks 23 (9.6 s)
+pomcpow-h seed 70: ret   10.06 coll 0 goal 1 stops 0 blocks 21 (9.9 s)
+pomcpow-h seed 71: ret    8.56 coll 0 goal 1 stops 2 blocks 24 (10.8 s)
+pomcpow-h seed 72: ret    9.91 coll 0 goal 1 stops 0 blocks 20 (8.2 s)
+pomcpow-h seed 73: ret    9.86 coll 0 goal 1 stops 1 blocks 21 (8.9 s)
+pomcpow-h seed 74: ret    9.19 coll 0 goal 1 stops 1 blocks 23 (9.8 s)
+pomcpow-h seed 75: ret   10.04 coll 0 goal 1 stops 0 blocks 21 (8.4 s)
+pomcpow-h seed 76: ret    9.65 coll 0 goal 1 stops 2 blocks 22 (10.3 s)
+pomcpow-h seed 77: ret    9.09 coll 0 goal 1 stops 3 blocks 24 (10.4 s)
+pomcpow-h seed 78: ret    9.78 coll 0 goal 1 stops 2 blocks 22 (9.0 s)
+pomcpow-h seed 79: ret    6.89 coll 0 goal 1 stops 8 blocks 32 (13.8 s)
+pomcpow-h seed 80: ret   10.05 coll 0 goal 1 stops 1 blocks 21 (9.9 s)
+pomcpow-h seed 81: ret    9.69 coll 0 goal 1 stops 1 blocks 22 (9.7 s)
+pomcpow-h seed 82: ret    9.66 coll 0 goal 1 stops 2 blocks 21 (10.4 s)
+pomcpow-h seed 83: ret    9.58 coll 0 goal 1 stops 1 blocks 23 (9.9 s)
+pomcpow-h seed 84: ret   10.10 coll 0 goal 1 stops 0 blocks 21 (8.1 s)
+pomcpow-h seed 85: ret   10.12 coll 0 goal 1 stops 0 blocks 21 (8.1 s)
+pomcpow-h seed 86: ret   10.45 coll 0 goal 1 stops 0 blocks 19 (8.4 s)
+pomcpow-h seed 87: ret   10.06 coll 0 goal 1 stops 1 blocks 20 (7.8 s)
+pomcpow-h seed 88: ret    9.65 coll 0 goal 1 stops 2 blocks 22 (8.3 s)
+pomcpow-h seed 89: ret    9.82 coll 0 goal 1 stops 1 blocks 22 (8.4 s)
+pomcpow-h seed 90: ret  -38.97 coll 1 goal 0 stops 2 blocks 17 (8.4 s)
+pomcpow-h seed 91: ret    9.91 coll 0 goal 1 stops 1 blocks 21 (9.7 s)
+pomcpow-h seed 92: ret   10.16 coll 0 goal 1 stops 0 blocks 21 (7.8 s)
+pomcpow-h seed 93: ret    8.37 coll 0 goal 1 stops 5 blocks 27 (11.0 s)
+pomcpow-h seed 94: ret    8.09 coll 0 goal 1 stops 6 blocks 28 (11.5 s)
+pomcpow-h seed 95: ret    7.98 coll 0 goal 1 stops 5 blocks 27 (12.4 s)
+pomcpow-h seed 96: ret   10.21 coll 0 goal 1 stops 0 blocks 21 (8.1 s)
+pomcpow-h seed 97: ret    8.74 coll 0 goal 1 stops 4 blocks 26 (10.9 s)
+pomcpow-h seed 98: ret   10.20 coll 0 goal 1 stops 1 blocks 20 (8.0 s)
+pomcpow-h seed 99: ret   10.50 coll 0 goal 1 stops 0 blocks 19 (7.4 s)
+pomcpow-h seed 100: ret    8.72 coll 0 goal 1 stops 3 blocks 26 (11.1 s)
+Important Note: JuliaHub provides Dyad for educational and personal use (https://juliahub.com/products/dyad).
+Commercial use requires a license, please contact us for details (https://juliahub.com/company/contact-us-dyad).
+
+To report any bugs, issues, or to request features for Dyad software, please use the public GitHub repository DyadIssues located at https://github.com/DyadLang/DyadIssues.
+┌ Warning: Exception captured while planning; using default action slow
+│   exception =
+│    Planner failed to choose an action because all states sampled from the belief were terminal.
+│    
+│    To see the belief, catch this exception as ex and see ex.belief.
+│    
+│    To specify an action for this case, use the default_action solver parameter.
+│    
+└ @ MCTS ~/.julia/packages/MCTS/MAjYv/src/default_action.jl:29
+pomcpow-h: 50 episodes in 493.7 s

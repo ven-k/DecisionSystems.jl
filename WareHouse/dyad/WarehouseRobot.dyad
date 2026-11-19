@@ -1,0 +1,208 @@
+# Warehouse robot longitudinal drivetrain (SPEC.md deliverables A and B).
+#
+# One robot's 1-D dynamics along its floor track: PI speed controller feeding a
+# torque-limited DC-motor drive through a gearbox and wheel, driving a
+# variable-mass chassis against smooth rolling/viscous resistance.
+#
+# Architecture note (SPEC.md §2.2/§2.3): the drive is torque(current)-limited,
+# not voltage-limited. The outer PI speed loop outputs a traction-force command
+# that is smoothly saturated at the motor torque limit (F_max at the wheel);
+# an ideal inner current loop realizes it within the supply-voltage bus. This
+# is how real AMR drives work and is what makes v_ref = 0 brake at a roughly
+# constant force (stopping distance scales with payload, SPEC.md §6.2). The
+# armature resistance R_a, back-EMF/torque constant k_motor, gear ratio and
+# wheel radius are load-bearing: they set the traction force and the terminal
+# voltage v_term, which stays within V_supply across the operating envelope.
+
+"Shared longitudinal physics of a warehouse robot. Partial: the setpoint
+`vref` and total mass `m_total` are closed by the concrete Robot variants."
+partial component RobotBase
+  "Chassis (empty vehicle) mass"
+  parameter m_chassis::Real = 60.0
+  "Wheel radius"
+  parameter r_wheel::Real = 0.08
+  "Gear reduction ratio (motor:wheel)"
+  parameter n_gear::Real = 15.0
+  "Motor torque / back-EMF constant"
+  parameter k_motor::Real = 0.1
+  "Armature resistance"
+  parameter R_a::Real = 1.0
+  "Traction force limit at the wheel (motor torque limit)"
+  parameter F_max::Real = 90.0
+  "Speed-controller proportional gain"
+  parameter KP::Real = 800.0
+  "Speed-controller integral gain"
+  parameter KI::Real = 200.0
+  "Smooth-Coulomb rolling resistance magnitude"
+  parameter c0::Real = 4.0
+  "Viscous resistance coefficient"
+  parameter c1::Real = 8.0
+  "Rolling-resistance smoothing width"
+  parameter v_eps::Real = 0.05
+  "Supply-voltage bus (diagnostic bound on v_term)"
+  parameter V_supply::Real = 48.0
+
+  "Track arc-length position"
+  variable s::Real = initial 0.0
+  "Longitudinal speed"
+  variable v::Real = initial 0.0
+  "Speed-controller integrator state"
+  variable xi::Real = initial 0.0
+
+  "Speed setpoint (closed by concrete variant)"
+  variable vref::Real
+  "Total moving mass, chassis + payload (closed by concrete variant)"
+  variable m_total::Real
+
+  "Speed error"
+  variable e::Real
+  "Unsaturated traction-force command"
+  variable F_cmd::Real
+  "Saturated traction force at the wheel"
+  variable F::Real
+  "Smooth rolling + viscous resistance"
+  variable F_resist::Real
+  "Motor shaft torque"
+  variable tau_m::Real
+  "Armature current"
+  variable i_arm::Real
+  "Motor angular velocity"
+  variable w_m::Real
+  "Motor terminal voltage (must stay within +/- V_supply)"
+  variable v_term::Real
+relations
+  # Speed controller: PI with smooth torque-limit saturation and
+  # back-calculation anti-windup (all C-infinity, no events).
+  e = vref - v
+  F_cmd = KP * e + KI * xi
+  F = F_max * tanh(F_cmd / F_max)
+  der(xi) = e + (F - F_cmd) / KP
+
+  # Longitudinal dynamics with smooth resistance. Solved form (der(v) = .../m)
+  # keeps the compiled system an explicit ODE — the product form
+  # `m_total*der(v) = ...` tears into an algebraic row that Tsit5 cannot solve.
+  F_resist = c0 * tanh(v / v_eps) + c1 * v
+  der(v) = (F - F_resist) / m_total
+  der(s) = v
+
+  # DC motor + drivetrain (honest electrical quantities from the traction force).
+  tau_m = F * r_wheel / n_gear
+  i_arm = tau_m / k_motor
+  w_m = n_gear * v / r_wheel
+  v_term = R_a * i_arm + k_motor * w_m
+end
+
+"Ego robot. Speed setpoint `v_ref` is a tunable parameter (written by the
+decision layer between integrations); payload `m_payload` is a hidden per-episode
+quantity carried as a der=0 state (SPEC.md §4.2/§4.3)."
+component Robot
+  extends RobotBase
+  "Tunable speed setpoint written by the decision layer"
+  parameter v_ref::Real = 0.0
+  "Payload rate. Stays 0 (the bridge freezes parameters at defaults). It exists
+  only because a literal der(m_payload) = 0 is promoted to a constant parameter
+  by structural simplification, which would remove m_payload from u (SPEC §4.2)."
+  parameter mdot_payload::Real = 0.0
+  "Hidden payload mass (der=0 state, settable via u0)"
+  variable m_payload::Real = initial 0.0
+relations
+  vref = v_ref
+  m_total = m_chassis + m_payload
+  der(m_payload) = mdot_payload
+end
+
+"Scripted robot. Speed command `v_cmd` is a hidden per-episode constant carried
+as a der=0 state (SPEC.md §4.2); no payload."
+component ScriptedRobot
+  extends RobotBase
+  "Command rate. Stays 0 (the bridge freezes parameters at defaults). Exists for
+  the same reason as Robot.mdot_payload: keeps v_cmd in u (SPEC §4.2)."
+  parameter vdot_cmd::Real = 0.0
+  "Hidden constant speed command (der=0 state, settable via u0)"
+  variable v_cmd::Real = initial 0.9
+relations
+  vref = v_cmd
+  m_total = m_chassis
+  der(v_cmd) = vdot_cmd
+end
+
+"Floor system: ego and one scripted mover, dynamically independent
+(SPEC.md §3). Collision is a detection problem for the decision layer.
+
+Bridge contract (SPEC.md §4) — post-mtkcompile names, all stable:
+  unknowns (8): ego.s, ego.v, ego.xi, ego.m_payload,
+                mover.s, mover.v, mover.xi, mover.v_cmd
+  tunable parameter: ego.v_ref (the only value written between blocks)
+Placeholder-name mapping: se,ve,xe,mp,sm,vm,xm,vc = the eight above, in order.
+
+IMPORTANT — prototype construction for the remake(u0, p=copy(p)) bridge:
+build with an explicit operating point and WITHOUT an initialization problem,
+  ODEProblem(sys, op, (0.0, 0.5); build_initializeprob = false)
+because `ODEProblem(sys, [], tspan)` attaches MTK initialization that rederives
+u0 from Initial(x) parameters inside the (stale, copied) `p`, silently
+clobbering any u0 passed through remake. Verified in acceptance test 3/5."
+component Floor
+  "Ego robot (crosses south->north)"
+  ego = Robot()
+  "Scripted mover (crosses west->east)"
+  mover = ScriptedRobot()
+relations
+end
+
+"Floor variant with K = 3 scripted movers (SPEC.md §3 stretch goal). Same
+composition pattern as Floor — robots are dynamically independent, so scaling K
+is purely adding instances; no equations change.
+
+Bridge contract — post-mtkcompile names (the compiler chooses their order, so the
+decision layer maps them symbolically):
+  unknowns (16): ego.{s,v,xi,m_payload}, mover1.{s,v,xi,v_cmd},
+                 mover2.{s,v,xi,v_cmd}, mover3.{s,v,xi,v_cmd}
+  tunable parameter: ego.v_ref
+
+All three movers share ScriptedRobot's default v_cmd; the decision layer sets
+each one per episode through u0, so the defaults matter only for the prototype
+build."
+component Floor3
+  "Ego robot (crosses south->north)"
+  ego = Robot()
+  "First scripted mover"
+  mover1 = ScriptedRobot()
+  "Second scripted mover"
+  mover2 = ScriptedRobot()
+  "Third scripted mover"
+  mover3 = ScriptedRobot()
+relations
+end
+
+"Ego speed tracking from rest to 1.6 m/s, empty (SPEC.md §6.1)."
+analysis EgoSpeedTracking
+  extends TransientAnalysis(stop = 3.0)
+  model = Robot(v_ref = 1.6)
+end
+
+# Braking variants (SPEC.md §6.2, the talk-slide sweep): start in cruise at
+# 1.6 m/s (controller integrator at its steady state resist(1.6)/KI = 0.084)
+# and command v_ref = 0. Stopping distance is max(s) - 0.
+
+"Robot braking from 1.6 m/s cruise, empty. Expect ~0.75 m stopping distance."
+component BrakingRobotEmpty
+  extends Robot(v_ref = 0.0, v = missing initial 1.6, xi = missing initial 0.084)
+end
+
+"Robot braking from 1.6 m/s cruise, 90 kg payload. Expect ~1.9 m stopping distance."
+component BrakingRobotLoaded
+  extends Robot(v_ref = 0.0, v = missing initial 1.6, xi = missing initial 0.084,
+                m_payload = missing initial 90.0)
+end
+
+"Braking from 1.6 m/s cruise, empty (SPEC.md §6.2)."
+analysis EgoBrakingEmpty
+  extends TransientAnalysis(stop = 4.0)
+  model = BrakingRobotEmpty()
+end
+
+"Braking from 1.6 m/s cruise with 90 kg payload (SPEC.md §6.2)."
+analysis EgoBrakingLoaded
+  extends TransientAnalysis(stop = 4.0)
+  model = BrakingRobotLoaded()
+end
