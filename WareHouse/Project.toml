@@ -1,0 +1,24 @@
+name = "WareHouse"
+uuid = "0b0325d6-703c-4fec-b319-303fcd356d72"
+version = "0.1.0"
+
+[deps]
+DyadInterface = "99806f68-afab-45ca-9d8c-ceff6bc61f54"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+Markdown = "d6f4376e-aef5-505a-96c1-9c027394607a"
+ModelingToolkit = "961ee093-0014-501f-94e3-6117800e7a78"
+Moshi = "2e0e35c7-a2e4-4343-998d-7ef72827ed2d"
+OrdinaryDiffEqDefault = "50262376-6c5a-4cf5-baba-aaf4f84d72d7"
+OrdinaryDiffEqTsit5 = "b1df2697-797e-41e3-8120-5422d3b24e4a"
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
+RuntimeGeneratedFunctions = "7e49a35a-f44a-4d26-94aa-eba1b4ca6b47"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+
+[compat]
+JSON = "0.21, 1"
+Markdown = "1"
+OrdinaryDiffEqTsit5 = "2.0.2"
+TOML = "1"
+
+[dyad]
+kernel = "3.3.0"

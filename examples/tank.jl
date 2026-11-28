@@ -1,25 +1,3 @@
-# @mtkmodel Tank begin
-#   @variables begin
-#     h(t)
-#     inflow(t)
-#   end
-#   @parameters begin
-#     k
-#   end
-#   @equations begin
-#     D(h) = inflow - k * sqrt(h)
-#   end
-# end
-
-# @mtkmodel FullSystem begin
-#   @components begin
-#     tank = Tank()
-#   end
-#   @equations begin
-#     tank.inflow ~ 2
-#   end
-# end
-
 using DecisionSystems, OrdinaryDiffEq, POMDPs, POMDPTools, MCTS
 
 tank!(du, u, p, t) = (du[1] = p[1] - p[2] * sqrt(max(u[1], 0)))

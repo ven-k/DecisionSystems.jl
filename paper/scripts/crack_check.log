@@ -1,0 +1,19 @@
+== closed form vs one transition (:run, one block of 10000 cycles)
+    a0 [m]          C       package a1   closed form a1  rel. diff
+     0.001      1e-11   0.001092536797   0.001091223283   1.20e-03
+     0.001      3e-11   0.001312093425   0.001315565912   2.64e-03
+     0.005      1e-11   0.006125874438   0.006129782075   6.37e-04
+      0.01      1e-11     0.0135919507    0.01365012924   4.26e-03
+      0.02      5e-12    0.02605398105    0.02601698468   1.42e-03
+
+== the same at reltol 1e-10, abstol 1e-14
+    a0 [m]          C       package a1   closed form a1  rel. diff
+     0.001      1e-11   0.001091223283   0.001091223283   1.49e-11
+     0.001      3e-11   0.001315565912   0.001315565912   1.33e-11
+     0.005      1e-11   0.006129782075   0.006129782075   9.66e-12
+      0.01      1e-11    0.01365012924    0.01365012924   1.12e-11
+      0.02      5e-12    0.02601698468    0.02601698468   7.69e-12
+
+== pool ratio, crack model, one :run transition from a = 5 mm (min over 9 batches of 5000 calls)
+unpooled 9.97 µs (5064 B)   pooled 7.22 µs (640 B)   ratio 1.38   pooled == unpooled: true
+versions: DecisionSystems 0.1.0, OrdinaryDiffEq 7.3.0, Julia 1.12.6, threads 1

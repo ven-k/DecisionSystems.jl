@@ -1,0 +1,9 @@
+component,mean,sd,goals,collisions,blocks_per_episode,stops_per_episode
+"reference: always :fast",-20.28,27.95,2,3,16.8,0.0
+"reference: always :slow",5.51,0.09,5,0,36.4,0.0
+"BasicPOMCP + BootstrapFilter, random rollouts",-0.77,22.49,4,1,21.6,1.6
+"POMCPOW + BootstrapFilter, random rollouts",-0.71,22.52,4,1,21.4,2.2
+"ARDESPOT + BootstrapFilter, random-policy LB",-20.30,27.97,2,3,16.8,0.0
+"MCTS-DPW on UnderlyingMDP, random rollouts",9.59,1.30,5,0,22.2,1.6
+"ParticleFilters.BootstrapFilter (alone)",6.94,0.80,5,0,32.4,5.4
+"POMDPTools CommonRL env {Any,Any}",7.16,0.63,5,0,30.6,6.8

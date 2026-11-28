@@ -1,9 +1,5 @@
 # DecisionSystems.jl
 
-[![CI](https://github.com/ven-k/DecisionSystems.jl/actions/workflows/CI.yml/badge.svg)](https://github.com/ven-k/DecisionSystems.jl/actions/workflows/CI.yml)
-[![Docs: stable](https://img.shields.io/badge/docs-stable-blue.svg)](https://ven-k.github.io/DecisionSystems.jl/stable/)
-[![Docs: dev](https://img.shields.io/badge/docs-dev-blue.svg)](https://ven-k.github.io/DecisionSystems.jl/dev/)
-
 Turn a SciML simulator into a decision problem. `DecisionSystems.jl` wraps an
 `ODEProblem` as a POMDPs.jl `MDP` or `POMDP`, so the POMDPs.jl solver
 ecosystem — MCTS, MCTS-DPW, POMCPOW, particle filters, RL bridges — plans
@@ -12,16 +8,8 @@ events/callbacks) doing the work inside every decision interval.
 
 ## Installation
 
-Julia 1.10 or newer. Until the package is registered in the General registry:
-
-```julia
-pkg> add https://github.com/ven-k/DecisionSystems.jl
-```
-
-After registration: `pkg> add DecisionSystems`. Documentation:
-[stable](https://ven-k.github.io/DecisionSystems.jl/stable/) ·
-[dev](https://ven-k.github.io/DecisionSystems.jl/dev/). Worked examples live in
-[`examples/`](examples/).
+From a checkout of this revision, run `julia --project=. -e 'using Pkg; Pkg.instantiate()'`.
+The [reproduction guide](paper/README.md) gives the environments, datasets and commands for the paper.
 
 ```julia
 using DecisionSystems, OrdinaryDiffEq, POMDPs, POMDPTools
@@ -136,6 +124,5 @@ ModelingToolkit extension — symbolic state/parameter access compiled at
 construction, observed-variable sensors, events firing inside decision
 intervals — are implemented and tested (250 tests, passing on both the
 SciMLBase 2 and SciMLBase 3 stacks with MTK 11). The integrator pool
-supports MTK models: the `MTKParameters` object is restored from the
-prototype before every checkout (2.6× per transition on the warehouse
-physics).
+supports MTK models. The `MTKParameters` object is restored from the
+prototype before every checkout. On the eight-state warehouse, pooling sped up a transition by 2.6× with default specialization and 1.3× with full specialization.

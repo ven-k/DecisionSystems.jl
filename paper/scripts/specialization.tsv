@@ -1,0 +1,3 @@
+model	spec	SciMLBase	f specialization	load s	build+1st transition s	pool build+1st s	unpooled µs	pool=1 µs	ratio	bytes unpooled	bytes pool	fingerprint	pool≠unpooled
+warehouse	default	3.45.0	AutoSpecialize	78.2	4.15	0.5	28.7	11.2	2.6	14408	1120	6bfa8f6bad9642ad	0
+warehouse	fullspec	3.45.0	FullSpecialize	78.1	4.14	0.55	13.3	10.4	1.3	7296	1120	6bfa8f6bad9642ad	0
