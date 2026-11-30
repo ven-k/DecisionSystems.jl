@@ -191,8 +191,11 @@ assert that pooled and unpooled transitions agree **bitwise**, that concurrent
 checkouts do not corrupt each other, and that parameter writes never leak between
 checkouts.
 
-Measured: 2.9× per transition on an init-dominated toy model, and 2.6× on the
-MTK-compiled warehouse block (28 → 11 µs, 14 kB → 1 kB per transition). When the
+Measured: 2.9× per transition on an init-dominated toy model, and on the MTK-compiled
+warehouse block 1.3× with full specialization (13.3 → 10.5 µs, 7.3 kB → 1.1 kB per
+transition) or 2.6× under SciMLBase's `AutoSpecialize` (29.0 → 11.2 µs). A problem you
+build yourself uses SciMLBase's default unless you write `ODEProblem{true,
+SciMLBase.FullSpecialize}(...)`. When the
 interval's integration itself dominates, the pool does not help; measure yours. Restrictions: callbacks must be stateless (the integrator, and with it any
 callback-held state, is reused); the pool does not support SDE noise or changes of state
 dimension between transitions.

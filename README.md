@@ -75,8 +75,9 @@ pomdp = DecisionPOMDP(; ...,                       # same physics keywords
 - **RL bridge.** POMDPTools' `MDPCommonRLEnv`/`POMDPCommonRLEnv` work
   unmodified (`initialobs` included).
 - **`IntegratorPool`.** `pool=n` reuses integrators via `reinit!` — measured
-  2.9× per transition on init-dominated models and 2.6× on the MTK-compiled
-  warehouse block (28 → 11 µs, 14 kB → 1 kB per transition; the
+  2.9× per transition on init-dominated models and 1.3× on the MTK-compiled
+  warehouse block with full specialization (13.3 → 10.5 µs, 7.3 kB → 1.1 kB per
+  transition; 2.6× under SciMLBase's `AutoSpecialize`; the
   `MTKParameters` object is restored from the prototype on every checkout),
   bitwise-identical trajectories, safe under threaded search. (When the
   block's integration itself dominates, the pool does not help — measure
@@ -137,5 +138,6 @@ construction, observed-variable sensors, events firing inside decision
 intervals — are implemented and tested (264 tests, passing on both the
 SciMLBase 2 and SciMLBase 3 stacks with MTK 11). The integrator pool
 supports MTK models: the `MTKParameters` object is restored from the
-prototype before every checkout (2.6× per transition on the warehouse
-physics).
+prototype before every checkout (1.3× per transition on the warehouse
+physics with full specialization, the System constructors' default since this
+release; 2.6× under `AutoSpecialize`).

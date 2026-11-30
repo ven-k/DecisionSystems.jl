@@ -7,14 +7,14 @@ DecisionMDP(sys::System; inputs, dt_decision, alg, reward_fn,
             actions, discount, initialstate,
             observed = [], hidden = [], op = [], terminal_fn = s -> false,
             integrator_kwargs = (;), validate = true, pool = nothing,
-            prob_kwargs...)
+            specialization = SciMLBase.FullSpecialize, prob_kwargs...)
 
 DecisionPOMDP(sys::System; observe_fn, <the same keywords>)
 ```
 
 `sys` is a compiled `System` (`mtkcompile`), which is also what a Dyad-compiled component
 is. The extension builds the prototype with
-`ODEProblem(sys, op, (0.0, dt_decision); prob_kwargs...)` and compiles symbolic access
+`ODEProblem{true, specialization}(sys, op, (0.0, dt_decision); prob_kwargs...)` and compiles symbolic access
 once, at construction, so transitions do not pay for symbolic lookups.
 
 | keyword | meaning |
@@ -23,6 +23,7 @@ once, at construction, so transitions do not pay for symbolic lookups.
 | `observed` | observed variables (eliminated by `mtkcompile`, still computable) appended to the state as read-only sensor values, through a compiled `getu`. |
 | `hidden` | *parameters* of `sys` that are unknown per episode but constant within it; each becomes a state field written into the per-transition parameter copy before every interval (see [Hidden unknowns](@ref hidden-unknowns)). |
 | `op` | the operating point for the prototype: parameter values and initial conditions, as `[sys.h => 5.0, sys.k => 0.5]`. |
+| `specialization` | the prototype's SciMLBase specialization, `SciMLBase.FullSpecialize` by default: the solver is compiled for this model's generated functions. Transitions are identical under every setting; full specialization makes each one cheaper (13.3 against 29.0 µs unpooled on the warehouse block) with no measured cost in load or first-call time up to 36 unknowns. Pass `SciMLBase.AutoSpecialize` for a very large model whose compile time matters more. |
 | `prob_kwargs...` | forwarded to `ODEProblem`; this is where `build_initializeprob = false` goes (see below). |
 
 The state is a `NamedTuple` laid out as `(unknowns…, hidden…, observed…)`: the names
@@ -188,7 +189,8 @@ the compiled system, but is portable to any tool that consumes the model.
 the integrator's `MTKParameters` in full from the prototype, so the compiled `setp` write
 of the action, or a parameter change made by an event, never leaks into the next
 transition. The tests assert pooled and unpooled transitions agree bitwise, with events
-included. Measured on the warehouse block: 2.6× per transition (28 → 11 µs). If a
+included. Measured on the warehouse block: 1.3× per transition with the default full
+specialization (13.3 → 10.5 µs), 2.6× under SciMLBase's `AutoSpecialize` (29.0 → 11.2 µs). If a
 parameter portion has a type the restore does not know, the first pooled transition
 fails with a message naming it; build the model without `pool` then.
 
