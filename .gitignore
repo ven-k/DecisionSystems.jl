@@ -1,3 +1,25 @@
-rnd/**
+# Only the package is tracked on this branch; everything else at the top level stays local.
+/*
+!/.gitignore
+!/.github/
+!/CITATION.cff
+!/CONTRIBUTING.md
+!/LICENSE
+!/README.md
+!/Project.toml
+!/Manifest.toml
+!/src/
+!/ext/
+!/test/
+!/examples/
+!/docs/
+
 docs/build/
 docs/Manifest.toml
+/examples/crack_inspection/output/
+**/.claude/
+**/.codex/
+**/.vscode/
+**/.DS_Store
+*.jl.cov
+*.jl.mem
