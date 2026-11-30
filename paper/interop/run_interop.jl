@@ -105,7 +105,14 @@ function constant_episode(seed, a)
    blocks = blocks, wall = 0.0, err = nothing)
 end
 
-make_filter(prng) = BootstrapFilter(pomdp, NPART; rng = prng)
+# FILTER_FIX=1: multiply each likelihood by the incoming normalized weight, which ParticleFilters 0.6.1's
+# reweighter drops when it skips resampling. Everything else is unchanged.
+const FILTER_FIX = get(ENV, "FILTER_FIX", "0") == "1"
+carry_weights(bp, a, o, b, bb, rng) = (W = ParticleFilters.weight_sum(bb);
+  WeightedParticleBelief(particles(bp),
+    [ParticleFilters.weight(bp, i) * (ParticleFilters.weight(bb, i) / W) for i in 1:ParticleFilters.n_particles(bp)]))
+make_filter(prng) = FILTER_FIX ? BootstrapFilter(pomdp, NPART; postprocess = carry_weights, rng = prng) :
+                                 BootstrapFilter(pomdp, NPART; rng = prng)
 make_pomcp(prng)   = POMDPs.solve(POMCPSolver(tree_queries = QUERIES, max_depth = DEPTH, c = UCB_C,
                                               rng = prng), pomdp)
 make_pomcpow(prng) = POMDPs.solve(POMCPOWSolver(tree_queries = QUERIES, max_depth = DEPTH,

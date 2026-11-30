@@ -1,0 +1,46 @@
+component,seed,return
+"reference: always :fast",20260810,10.14
+"reference: always :fast",20260811,-40.31
+"reference: always :fast",20260812,10.54
+"reference: always :fast",20260813,-40.95
+"reference: always :fast",20260814,-40.80
+"reference: always :slow",20260810,5.40
+"reference: always :slow",20260811,5.43
+"reference: always :slow",20260812,5.53
+"reference: always :slow",20260813,5.55
+"reference: always :slow",20260814,5.61
+"BasicPOMCP + BootstrapFilter, random rollouts",20260810,7.31
+"BasicPOMCP + BootstrapFilter, random rollouts",20260811,9.69
+"BasicPOMCP + BootstrapFilter, random rollouts",20260812,10.54
+"BasicPOMCP + BootstrapFilter, random rollouts",20260813,7.96
+"BasicPOMCP + BootstrapFilter, random rollouts",20260814,9.75
+"POMCPOW + BootstrapFilter, random rollouts",20260810,7.47
+"POMCPOW + BootstrapFilter, random rollouts",20260811,9.70
+"POMCPOW + BootstrapFilter, random rollouts",20260812,10.54
+"POMCPOW + BootstrapFilter, random rollouts",20260813,10.32
+"POMCPOW + BootstrapFilter, random rollouts",20260814,9.38
+"ARDESPOT + BootstrapFilter, random-policy LB",20260810,10.14
+"ARDESPOT + BootstrapFilter, random-policy LB",20260811,-40.31
+"ARDESPOT + BootstrapFilter, random-policy LB",20260812,10.54
+"ARDESPOT + BootstrapFilter, random-policy LB",20260813,-40.95
+"ARDESPOT + BootstrapFilter, random-policy LB",20260814,-40.89
+"MCTS-DPW on UnderlyingMDP, random rollouts",20260810,7.33
+"MCTS-DPW on UnderlyingMDP, random rollouts",20260811,9.86
+"MCTS-DPW on UnderlyingMDP, random rollouts",20260812,10.54
+"MCTS-DPW on UnderlyingMDP, random rollouts",20260813,10.33
+"MCTS-DPW on UnderlyingMDP, random rollouts",20260814,9.91
+"ParticleFilters.BootstrapFilter (alone)",20260810,6.12
+"ParticleFilters.BootstrapFilter (alone)",20260811,6.39
+"ParticleFilters.BootstrapFilter (alone)",20260812,7.03
+"ParticleFilters.BootstrapFilter (alone)",20260813,8.21
+"ParticleFilters.BootstrapFilter (alone)",20260814,6.96
+"POMDPTools CommonRL env {Any,Any}",20260810,6.63
+"POMDPTools CommonRL env {Any,Any}",20260811,6.55
+"POMDPTools CommonRL env {Any,Any}",20260812,7.59
+"POMDPTools CommonRL env {Any,Any}",20260813,8.00
+"POMDPTools CommonRL env {Any,Any}",20260814,7.03
+"MCTS-DPW on MTK tank",20260810,-30.712
+"MCTS-DPW on MTK tank",20260811,-23.607
+"MCTS-DPW on MTK tank",20260812,-19.218
+"MCTS-DPW on MTK tank",20260813,-21.466
+"MCTS-DPW on MTK tank",20260814,-28.860

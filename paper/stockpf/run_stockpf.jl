@@ -84,21 +84,29 @@ pomcpow_solver(rng) = POMCPOWSolver(; tree_queries = 1000, max_depth = 10, crite
   enable_action_pw = false, k_observation = 4.0, alpha_observation = 0.25, rng = rng,
   default_action = terminal_belief_fallback)
 
+# ParticleFilters 0.6.1 reweights with the newest likelihoods only, so an update that skips resampling
+# drops the incoming weights. carry_weights multiplies them back in, normalized, and changes nothing else.
+carry_weights(bp, a, o, b, bb, rng) = (W = ParticleFilters.weight_sum(bb);
+  WeightedParticleBelief(particles(bp),
+    [ParticleFilters.weight(bp, i) * (ParticleFilters.weight(bb, i) / W) for i in 1:ParticleFilters.n_particles(bp)]))
+
 mutable struct StockPolicy <: Policy
   pomdp::Any            # the DecisionPOMDP the planner and the filter use (pooled or not)
   postprocess::Bool
+  carry::Bool           # without the postprocess: multiply in the incoming weights (carry_weights)
   planner::Any
   updater::Any
   belief::Any
   pp::Any
   n_filter_error::Int   # updates the stock filter refused (all weights zero / all particles terminal)
 end
-StockPolicy(m; postprocess = true) =
-  StockPolicy(m, postprocess, nothing, nothing, nothing, nothing, 0)
+StockPolicy(m; postprocess = true, carry = false) =
+  StockPolicy(m, postprocess, carry, nothing, nothing, nothing, nothing, 0)
 
 function reset!(p::StockPolicy, pomdp, rng)
   p.pp = p.postprocess ? WarehousePostprocess(p.pomdp) : nothing
   p.updater = p.postprocess ? BootstrapFilter(p.pomdp, N_PARTICLES; postprocess = p.pp, rng = rng) :
+              p.carry       ? BootstrapFilter(p.pomdp, N_PARTICLES; postprocess = carry_weights, rng = rng) :
                               BootstrapFilter(p.pomdp, N_PARTICLES; rng = rng)
   p.planner = POMDPs.solve(pomcpow_solver(rng), p.pomdp)
   p.belief = POMDPs.initialize_belief(p.updater, initialstate(p.pomdp))
@@ -125,7 +133,8 @@ const MAKERS = Dict(
   "slow-zone"       => () -> SlowZoneStop(3.0, 4.0),
   "pf-pomcpow"      => () -> StockPolicy(POMDP_PLAIN),
   "pf-pomcpow-pool" => () -> StockPolicy(POMDP_POOL),
-  "pf-pomcpow-raw"  => () -> StockPolicy(POMDP_PLAIN; postprocess = false))
+  "pf-pomcpow-raw"  => () -> StockPolicy(POMDP_PLAIN; postprocess = false),
+  "pf-pomcpow-rawfix" => () -> StockPolicy(POMDP_PLAIN; postprocess = false, carry = true))
 
 action_char(a) = a === :fast ? 'f' : a === :slow ? 's' : 'x'
 

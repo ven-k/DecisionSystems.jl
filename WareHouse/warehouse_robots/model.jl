@@ -8,8 +8,9 @@ const DT       = 0.5                       # s per decision block
 const ACTIONS  = [:fast, :slow, :stop]
 setpoint(a) = a === :fast ? 1.6 : a === :slow ? 0.8 : 0.0
 
-const K_MOVERS = 1
-lane_y(k) = 0.0
+const K_MOVERS = parse(Int, get(ENV, "K_MOVERS", "1"))
+const LANE_DY  = 1.6
+lane_y(k) = (k - 1) * LANE_DY
 
 const SE_CROSS = 10.0
 const SM_CROSS = 12.0
@@ -51,12 +52,22 @@ collided(s) = any(k -> cross_dist(s.se, s.sm[k], k) <= R_COLL + 1e-9, 1:K_MOVERS
 using WareHouse
 using ModelingToolkit
 using SymbolicIndexingInterface: variable_index, setp, getp, parameter_values
-using SciMLBase: u_modified!
+using SciMLBase: SciMLBase, u_modified!
 
+# K_MOVERS = 1 is Dyad's own Floor. For K > 1 the same Dyad components are composed in Julia
+# with K ScriptedRobot instances; the physics is Dyad's either way, only the wiring is Julia's.
 const SYS, EGO, MOVERS = let
-  @named floor_model = WareHouse.Floor()
-  sys = mtkcompile(floor_model)
-  sys, sys.ego, [sys.mover]
+  if K_MOVERS == 1
+    @named floor_model = WareHouse.Floor()
+    sys = mtkcompile(floor_model)
+    sys, sys.ego, [sys.mover]
+  else
+    @named ego = WareHouse.Robot()
+    ms = [WareHouse.ScriptedRobot(name = Symbol("mover", k)) for k in 1:K_MOVERS]
+    sys = mtkcompile(System(Equation[], ModelingToolkit.t_nounits;
+                            systems = [ego, ms...], name = :floorK))
+    sys, sys.ego, [getproperty(sys, Symbol("mover", k)) for k in 1:K_MOVERS]
+  end
 end
 
 const IU = (
@@ -70,7 +81,12 @@ const IU = (
   vc = ntuple(k -> variable_index(SYS, MOVERS[k].v_cmd), K_MOVERS),
 )
 
-const PROTO = ODEProblem(SYS,
+# SPECIALIZATION=auto rebuilds the prototype with SciMLBase's default; the package default is full.
+const SPECIALIZATION = let v = get(ENV, "SPECIALIZATION", "full")
+  v == "full" ? SciMLBase.FullSpecialize : v == "auto" ? SciMLBase.AutoSpecialize :
+    error("SPECIALIZATION must be full or auto")
+end
+const PROTO = ODEProblem{true, SPECIALIZATION}(SYS,
   vcat([EGO.s => 0.0, EGO.v => 0.0, EGO.xi => 0.0, EGO.m_payload => 0.0],
        [m.s => 0.0 for m in MOVERS], [m.v => 0.9 for m in MOVERS],
        [m.xi => 0.0 for m in MOVERS], [m.v_cmd => 0.9 for m in MOVERS]),

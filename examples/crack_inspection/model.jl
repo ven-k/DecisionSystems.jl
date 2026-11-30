@@ -2,6 +2,7 @@
 using DecisionSystems
 using POMDPs, POMDPTools
 using OrdinaryDiffEq
+import SciMLBase
 using Random
 
 const A0        = 1.0e-3     # initial (post-repair) crack length [m]
@@ -76,7 +77,7 @@ end
 
 function build_pomdp()
   pm = PhysicsModel(
-    prob = ODEProblem(crack!, [A0, C0], (0.0, DN_BLOCK), [0.0]),
+    prob = ODEProblem{true, SciMLBase.FullSpecialize}(crack!, [A0, C0], (0.0, DN_BLOCK), [0.0]),
     alg = Tsit5(),
     dt_decision = DN_BLOCK,
     state_to_u0 = state_to_u0,

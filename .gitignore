@@ -47,6 +47,13 @@
 !/paper/stockpf/runs-tight/
 !/paper/stockpf/runs-loose/
 !/paper/stockpf/runs-nudge/
+!/paper/stockpf/RAWFIX.md
+!/paper/stockpf/runs-rawfix/
+!/paper/stockpf/runs-rawfix-nonorm/
+!/paper/stockpf/runs-fullspec/
+!/paper/stockpf/runs-autospec/
+!/paper/stockpf/FULLSPEC.md
+!/paper/stockpf/eight_movers/
 /paper/stockpf/runs*/*
 !/paper/stockpf/runs*/episodes_w*.csv
 /examples/crack_inspection/output/
