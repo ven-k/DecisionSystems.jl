@@ -168,3 +168,40 @@ end
   @test rand(transition(m1, s0, 1.0)) == rand(transition(m2, s0, 1.0))
   @test rand(transition(m1, s0, 1.0)) == rand(transition(mtk_tank_mdp(), s0, 1.0))
 end
+
+# --- Specialization of the System-built prototype ------------------------------
+# FullSpecialize is the default because it is cheaper per transition with
+# identical results; `specialization=` must reach the ODEProblem type parameter,
+# not be forwarded as an ODEProblem keyword.
+
+@testset "MTK: FullSpecialize prototype by default, specialization= opts out" begin
+  SB = DecisionSystems.SciMLBase
+  full = mtk_tank_mdp()
+  auto = mtk_tank_mdp(specialization=SB.AutoSpecialize)
+  @test SB.specialization(full.model.prob.f) === SB.FullSpecialize
+  @test SB.specialization(auto.model.prob.f) === SB.AutoSpecialize
+  pomdp = DecisionPOMDP(mtk_sys;
+    inputs=[mtk_sys.inflow], dt_decision=1.0, alg=Tsit5(), reward_fn=(s, a, sp) -> 0.0,
+    observe_fn=sp -> Deterministic(sp.h), actions=[0.0, 1.0], discount=0.95,
+    initialstate=Deterministic((h=5.0,)), specialization=SB.NoSpecialize)
+  @test SB.specialization(pomdp.model.prob.f) === SB.NoSpecialize
+
+  s = (h=7.0, sensor=7.1)
+  for a in [0.0, 2.0, 1.0, 2.0]
+    sp = rand(Xoshiro(3), transition(full, s, a))
+    @test rand(Xoshiro(3), transition(auto, s, a)) == sp
+    s = sp
+  end
+
+  pooled = mtk_tank_mdp(pool=1)
+  @test SB.specialization(pooled.model.prob.f) === SB.FullSpecialize
+  s = (h=7.0, sensor=7.1)
+  for a in [2.0, 0.0, 1.0, 0.0]
+    sp = rand(Xoshiro(3), transition(full, s, a))
+    @test rand(Xoshiro(3), transition(pooled, s, a)) == sp
+    s = sp
+  end
+
+  @test_throws ArgumentError mtk_tank_mdp(specialization=SB.FullSpecialize())
+  @test_throws ArgumentError mtk_tank_mdp(specialization=:full)
+end

@@ -101,11 +101,16 @@ end
 
 function _mtk_physics(sys::System; inputs, dt_decision, alg, reward_fn,
                       observed=[], hidden=[], op=[], terminal_fn=DecisionSystems._default_terminal,
-                      observe_fn=identity, integrator_kwargs=(;), prob_kwargs...)
+                      observe_fn=identity, integrator_kwargs=(;),
+                      specialization=SciMLBase.FullSpecialize, prob_kwargs...)
+  specialization isa Type && specialization <: SciMLBase.AbstractSpecialization ||
+    throw(ArgumentError(
+      "specialization must be a SciMLBase specialization type such as SciMLBase.FullSpecialize " *
+      "or SciMLBase.AutoSpecialize (the type, not an instance); got $(repr(specialization))."))
   hs = collect(hidden)
   os = collect(observed)
   _validate_hidden(sys, hs, inputs, os)
-  prob = ODEProblem(sys, op, (0.0, dt_decision); prob_kwargs...)
+  prob = ODEProblem{true, specialization}(sys, op, (0.0, dt_decision); prob_kwargs...)
 
   us = unknowns(sys)
   state_syms = (_symnames(us)..., _symnames(hs)..., _symnames(os)...)
@@ -145,7 +150,8 @@ end
 
 """
     DecisionMDP(sys::System; inputs, dt_decision, alg, reward_fn,
-                actions, discount, initialstate, observed=[], hidden=[], op=[], ...)
+                actions, discount, initialstate, observed=[], hidden=[], op=[],
+                specialization=SciMLBase.FullSpecialize, ...)
 
 Wrap an `@mtkcompile`-ed `System` as an MDP. `inputs` lists the parameter(s)
 actions drive (single parameter: action is a scalar; several: a vector).
@@ -167,6 +173,15 @@ with `build_initializeprob = false` (or keep the `der = 0` form).
 `observed` variables are appended to the state as compiled read-only sensor
 values. `op` is the operating point for the prototype; remaining keywords are
 forwarded to `ODEProblem` (this is where `build_initializeprob = false` goes).
+
+The prototype is built as `ODEProblem{true, specialization}(sys, op, tspan)`.
+The default, `SciMLBase.FullSpecialize`, compiles the solver for the concrete
+generated functions instead of SciMLBase's default specialization: transitions
+are unchanged, and each one is cheaper (about 2× on an 8-state model). For a
+very large model whose compile time matters more than per-transition cost,
+pass `specialization = SciMLBase.AutoSpecialize` (or `SciMLBase.NoSpecialize`).
+A value that is not a subtype of `SciMLBase.AbstractSpecialization` is an
+`ArgumentError`.
 """
 function DecisionSystems.DecisionMDP(sys::System;
     inputs, dt_decision, alg, reward_fn, actions, discount, initialstate,
@@ -188,7 +203,8 @@ per-episode constant parameters as state fields (see [`DecisionMDP`](@ref));
 a belief over them is then a belief over state, and the compiled model is the
 likelihood model for free. Hidden values are written after initialization: a
 DAE whose consistent initialization depends on a hidden parameter needs
-`build_initializeprob = false` or the `der = 0` form.
+`build_initializeprob = false` or the `der = 0` form. `op`, `specialization`
+and the keywords forwarded to `ODEProblem` behave as in [`DecisionMDP`](@ref).
 """
 function DecisionSystems.DecisionPOMDP(sys::System;
     inputs, dt_decision, alg, reward_fn, observe_fn, actions, discount, initialstate,

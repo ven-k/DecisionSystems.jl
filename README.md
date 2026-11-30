@@ -122,7 +122,7 @@ continuous action spaces, RL env compatibility, the integrator pool,
 thread-parallel evaluation (`propagate`, `parallel_rollouts`), and the
 ModelingToolkit extension — symbolic state/parameter access compiled at
 construction, observed-variable sensors, events firing inside decision
-intervals — are implemented and tested (250 tests, passing on both the
+intervals — are implemented and tested (264 tests, passing on both the
 SciMLBase 2 and SciMLBase 3 stacks with MTK 11). The integrator pool
 supports MTK models. The `MTKParameters` object is restored from the
 prototype before every checkout. On the eight-state warehouse, pooling sped up a transition by 2.6× with default specialization and 1.3× with full specialization.
