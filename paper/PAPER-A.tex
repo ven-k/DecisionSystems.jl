@@ -1,0 +1,275 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,graphicx,array}
+\usepackage[margin=0.91in,top=0.78in,bottom=0.8in]{geometry}
+\usepackage{url}
+\newcommand{\href}[2]{\leavevmode\pdfstartlink attr{/Border [0 0 0]} user{/Subtype/Link/A<</S/URI/URI(\pdfescapestring{\detokenize{#1}})>>}#2\pdfendlink}
+\pdfinfo{/Title (Value of caution and inspection in belief-space planning)
+         /Author (Venkateshprasad Bhat)
+         /Contact (bhat.k.ven@gmail.com)}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{0.23em plus 0.15em}
+\flushbottom
+\setlength{\textfloatsep}{11pt}
+\setlength{\intextsep}{9pt}
+\renewcommand{\arraystretch}{1.13}
+\newcommand{\ci}[2]{[#1,\,#2]}
+\begin{document}
+\enlargethispage{\baselineskip}
+\begin{center}
+{\Large\bfseries Value of caution and inspection in belief-space planning\par}
+\vspace{5pt}
+{\large Venkateshprasad Bhat\par}
+{\small\href{mailto:bhat.k.ven@gmail.com}{\texttt{bhat.k.ven@gmail.com}}\par}
+\end{center}
+\begin{abstract}
+Certainty equivalence (CE), planning on a point estimate of a hidden physical state, is the usual shortcut in online control under uncertainty. We measure what it costs, and where the loss comes from, on two simulated physical systems in which the episodes, the filter and the tree search all call the same ODE model through DecisionSystems.jl. Each comparison keeps one search and changes only its input: the full posterior, the posterior mean, or the posterior with future readings ignored (open-loop feedback, OLF). On 200 held-out fatigue-crack components, CE-mean let nearly every crack grow to rupture, and the full planner gained 16.79 $\ci{15.62}{17.96}$ discounted return units over it. OLF, which hedges over the posterior but never inspects, recovered 15.65 of those units. Anticipating inspection readings added 1.14 $\ci{0.64}{1.64}$, with 8 ruptures in 400 runs against OLF's 2. The same planner used 82\% fewer inspections than a tuned periodic schedule. In exploratory runs at an occluded warehouse crossing, hedging over the hidden robot without anticipating lidar matched the planner's gain over CE. Anticipating the readings showed no resolved effect.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+When should a controller pay to look? A maintenance controller can repair early because a crack might be growing fast, or inspect because a reading could change when it repairs. Both actions respond to uncertainty. To measure what the reading buys, we compare the planner with a controller that sees the same range of possible cracks but plans without anticipating new readings. A separate comparison with a tuned periodic schedule measures the inspection workload.
+
+One block of operation earns one unit in the crack benchmark. We assume charges of 0.30 for inspection, one for repair and 30 for rupture. Discounted return sums revenue less charges until rupture or mission end, weighting block $t$ by $0.95^{t-1}$. An inspection costs 0.30 discounted units in block 1 and about 0.11 in block 21. Both count as one inspection.
+
+At a warehouse crossing, slowing can give the robot more room to brake and change when it sees past a rack. We measure what anticipating lidar adds to a controller that already brakes for uncertain traffic. The benchmark awards one unit per metre gained and four for reaching the goal, charges 0.25 per block and 60 per collision, and discounts by 0.98 per block. Figure~\ref{fig:contrasts} compares policies within each system.
+
+The comparison is clean only if every controller predicts with the physics that generates its episodes. Both systems are ODE models exposed as POMDPs by DecisionSystems.jl, which a companion paper describes~\cite{paperb}. Here one model plays three roles. It generates each episode, predicts every particle in the filter, and simulates every branch of the search, including the stock POMCPOW solver in Section~\ref{sec:farther}. The physics is common to both arms of every paired difference, so the difference measures what the belief was worth to the decision rule.
+
+The paper makes three contributions. First, on held-out crack components, a predeclared paired measurement of the CE gap and its split, at matched nominal rollout count, into hedging over the posterior and anticipating readings (Sections~\ref{sec:schedule} and~\ref{sec:bought}). Second, two brackets for that gap, both exploratory: a conservative point estimate recovers most of it and the planner beats that estimate by 1.04 $\ci{0.53}{1.54}$ units, and a controller told the growth rate beats the planner by 1.48 $\ci{1.02}{1.94}$. Third, an exploratory warehouse study where readings arrive while the robot moves. Anticipating them gives no resolved gain in three search configurations, and the robot estimates its payload from odometry to a median error of 1.67\,kg (Sections~\ref{sec:moving} and~\ref{sec:farther}). Section~\ref{sec:wrong} describes a rupture-detection fault that had hidden the planner's advantage, and the check that now catches it.
+
+Nothing in the planner, the filter or the controller definitions is new. The search is sparse sampling over particle beliefs, CE and OLF follow Bertsekas~\cite{bertsekas}, and POMCPOW runs unmodified. We do not compare against model predictive control, claim optimality, or claim that the planner is as safe as the tuned rules.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.96\linewidth]{figures/paired-return.pdf}
+\refstepcounter{figure}\label{fig:contrasts}
+\parbox{0.95\linewidth}{\small\textbf{Figure \thefigure.} Paired return differences and 95\% intervals. In both systems OLF recovers nearly all of the planner's margin over the mean. The planner-minus-OLF interval excludes zero for the crack and spans zero at the crossing. Each batch has 200 seeds. The tuned rule is periodic maintenance for the crack and a slow zone for the crossing. OLF is budget-matched open-loop feedback. Each domain has its own reward scale.}
+\end{figure}
+
+\section{A two-block inspection decision}
+Consider a component that either grows fast enough to rupture at the end of block two or never ruptures in the two-block window. Let $q$ be the probability of fast growth. Running earns 1, a rupture subtracts 30, and repairing at the start of the second block earns zero net and prevents rupture. For this example only, one inspection reveals the growth rate exactly. It has the same physical effect as running. The discount factor is $\gamma=0.95$.
+
+First take $q=1/2$. In a constant-amplitude growth law, time to rupture scales inversely with the rate. Set the slow rate to zero and the fast rate to give rupture at two blocks. The mean rate then predicts rupture at four blocks. For this toy, CE follows the trajectory predicted by the mean rate until it gets a reading. It runs twice. On an actual draw its expected return is $1+0.95(0.5\times(-29)+0.5\times1)=-12.30$.
+
+A controller that keeps both possibilities can run once and repair in block two for a return of 1.00. If it inspects in block one, it earns 0.70 and repairs only the fast component. Its return is $0.70+0.95(0.5)=1.175$. A controller told the rate at the start makes the same second decision and saves the 0.30 inspection fee. Its value is 1.475. Here 13.30 units come from guarding against the fast component and a further 0.175 from being able to act on the reading.
+
+For general $q$, the best second action without a reading is worth $\max(1-30q,0)$. With a reading it is worth $1-q$. Following Howard's decision-theoretic definition, the value of the reading is the improvement in the best available action after observing it~\cite{howard}. An inspection pays precisely when
+\[
+  0.95\big[(1-q)-\max(1-30q,0)\big]>0.30.
+\]
+This holds from $q=0.30/(29\times0.95)$ to $q=1-0.30/0.95$, with indifference at the endpoints (Figure~\ref{fig:toy}). At very low risk the controller can keep running. At high risk it can repair either way. If every action reveals the rate for free, the controller can run, observe and replan. At $q=1/2$ this gives 1.475 even when the first decision ignores future readings. The price and timing of information matter separately.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.94\linewidth]{figures/inspection-band.pdf}
+\refstepcounter{figure}\label{fig:toy}
+\parbox{0.95\linewidth}{\small\textbf{Figure \thefigure.} Shading marks the range where buying the reading pays (1.1\% to 68.4\% probability of fast growth, rounded). OLF protects against fast growth without buying the reading. For every $q<1$ the mean-rate trajectory predicts rupture beyond the horizon. At $q=1$ it repairs in block two. The right panel resolves the small difference between the planner and OLF near the top of the left panel.}
+\end{figure}
+
+\section{Controllers and comparisons}\label{sec:controllers}
+A particle carries a physical state and its hidden constants. Its weight is the filter's current probability for that trajectory. At each real decision the full planner propagates the particles through each candidate action, averages immediate reward over them, and evaluates subsequent actions on beliefs updated with sampled sensor readings. It searches two blocks ahead. At each leaf it samples trajectories for up to 20 more blocks and runs a fixed policy that can see each sampled physical state. These fully observed rollouts let the heuristic act on the hidden state of each simulated trajectory beyond the tree. Earlier terminal events stop the corresponding trajectory.
+
+The \emph{certainty-equivalent controller} (CE-mean) maintains the same estimator as the full planner and supplies the search with one state at the weighted mean. It still receives real observations, including survival, and can change its next action. For a warehouse sensitivity check we also supply the particle at the mode of a weighted kernel density estimate. For crack inspection we evaluate a conservative point estimate, the particle with the longest crack among the 50 representatives. Ties are ordered by growth rate. These choices preserve the search procedure and change its input.
+
+The \emph{open-loop feedback controller} (OLF) keeps the full distribution. Inside the search it integrates over surviving states without branching on sensor readings. At the next real decision it updates the filter and plans again. Crack inspection has the physical transition of running and an extra cost, so the OLF search omits that action. This prevents Monte Carlo noise from accidentally buying an inspection whose reading the search assumed it would ignore. We increase the number of samples per leaf to match the full planner's nominal rollout count. Unless qualified, OLF below denotes this budget-matched controller.
+
+Let $J$ denote a controller's expected discounted return. We estimate
+\[
+G = J_{\rm planner}-J_{\rm CE}, \qquad
+H = J_{\rm OLF}-J_{\rm CE}, \qquad
+P = J_{\rm planner}-J_{\rm OLF}.
+\]
+Then $G=H+P$ by arithmetic. We use \emph{caution} for the observed gain $H$ and \emph{anticipating readings} for $P$. Both depend on the chosen policies, horizon, leaf approximation and budgets. The longest-particle rule gives a separate empirical check on how much can be gained without buying readings.
+
+\paragraph{Survival is an observation.}
+A new maintenance decision reveals that the component survived the preceding block. In the crack model the growth rate $C$ stays fixed, and the same load profile repeats each block. A candidate rate and the number of blocks since repair therefore determine a candidate crack length. We precompute those trajectories for 8,192 equally probable midpoint quantiles of the prior on $C$. At each live update we discard rates that predict a previous rupture and weight the others by the likelihood of every inspection reading. A repair resets the crack's age and preserves the evidence about its material. At each decision we pass 50 equal-weight posterior quantiles and their crack lengths to the search. The calculation uses only actions, readings and survival.
+
+\paragraph{One model for episodes, filter and search.}
+DecisionSystems.jl wraps an ODE problem, or a compiled ModelingToolkit system, as a POMDPs.jl problem~\cite{paperb,pomdps}. Each transition is an isolated solver run from the state the caller passes. To evaluate a repair, it starts the ODE solver from the supplied state, applies the repair, and advances to the next decision or rupture. A search can therefore try actions from many candidate states without one branch seeing another's actions. Four properties of this interface carry the comparisons below. Hidden constants travel in the state, so each particle carries its own growth rate or payload. A solver parameter is shared by every branch and could not differ between hypotheses, so without this there would be no posterior for CE to collapse. Rupture and collision are solver events that end a block at the crossing, which gives the filter a survival observation and the search an exact termination probability over the states it is given. The warehouse filter predicts braking with the compiled drivetrain rather than a hand-written copy, so payload is inferred from the dynamics that move the robot. Stock POMDPs.jl solvers also run on the same model, which is how POMCPOW enters Section~\ref{sec:farther} without new physics code. The package adds no planner and no filter; ours are example code. The custom planner uses the package transition for rollouts and solves the same equations directly when propagating a batch of particles. All maintenance policies face the same crack simulator, so their differences in inspection count measure the effect of their decision rules. The DecisionSystems.jl repository is hosted at \href{https://github.com/ven-k/DecisionSystems.jl}{\url{https://github.com/ven-k/DecisionSystems.jl}}.
+
+\section{Physical simulations and evaluation}
+\paragraph{Fatigue crack.}
+The component starts with a 1\,mm crack and ruptures at 50\,mm. The hidden state contains crack length $a$ and material rate $C$. We integrate the Paris growth law $da/dN=C(\Delta K)^3$, written by hand as an ODE problem for DifferentialEquations.jl~\cite{diffeq}, over each duty block. The stress range follows a periodic mission profile that repeats four times per 10,000 fatigue cycles, and net-section stress rises as the crack grows. An event terminates integration at rupture. The prior has $\log(C/C_0)\sim\mathcal{N}(0,0.55^2)$ with $C_0=10^{-11}$. An inspection returns a Gaussian measurement whose standard deviation is the larger of $0.1a$ and 0.5\,mm. A repair resets $a$ to 1\,mm before operation resumes within the same block. Episodes last up to 80 blocks with discount 0.95. Given $C$, initial length and the action history determine current length. For an informed reference, one controller receives the true rate at initialization and reconstructs current length from its action history. It uses the same search. The growth law follows Paris and Erdogan~\cite{paris}.
+
+\paragraph{Occluded warehouse crossing.}
+Two simulated mobile robots approach perpendicular tracks. A storage rack hides the other robot (the mover) during part of the approach. Every 0.5\,s the controlled robot commands 1.6, 0.8 or 0\,m/s. Its drivetrain and speed controller are Dyad components compiled with ModelingToolkit~\cite{mtk}. The simulations expose actions, transitions, observations and rewards through the POMDPs.jl interface~\cite{pomdps}. Its unknown payload is uniform from 0 to 90\,kg and affects how fast it can brake. Noisy odometry gives evidence about payload. The mover has an unknown initial position and speed command. In line of sight, lidar detects it with probability 0.95 and position noise of standard deviation 0.20\,m. The reward is one unit per metre of progress, minus 0.25 per block and 60 for a collision, with a bonus of 4 for reaching the goal. Each episode lasts up to 60 blocks with discount 0.98. The crossing prior concentrates arrival times around plausible conflicts. Our results concern one mover and this prior.
+
+\begin{figure}[tbp]\centering\small
+\begin{tabular}{lrr}
+\hline
+Search setting & Crack & Warehouse\\ \hline
+States supplied to full search & 50 & 60\\
+Observation samples per branching node & 4 & 6\\
+Samples per leaf, planner / matched OLF & 8 / 72 & 24 / 144\\
+Nominal rollouts per decision, planner / matched OLF & 288 / 288 & 1,296 / 1,296\\
+Nominal rollouts per decision, plain OLF & 32 & 216\\ \hline
+\end{tabular}
+\end{figure}
+Crack branches on inspections. The warehouse branches on all three actions and uses 432 nominal rollouts per root action. A matched nominal count can still give different transition counts, computation times and estimator variances.
+
+\paragraph{Paired evaluation.}
+Each controller faces the same physical instance at a given environment seed. A separate random stream drives policy sampling. Crack seed indices 1--200 select the periodic schedule. Indices 201--400 form an exploratory batch used during estimator development. We froze the estimator and comparisons before evaluating unused indices 401--600. Three return comparisons on the holdout require a positive mean and a two-sided $p<0.05$ after Holm correction: planner versus periodic, matched OLF and CE-mean~\cite{holm}. The other contrasts and all warehouse results are exploratory. We average replicates within each of the 200 seeds before differencing, compute ordinary paired Student-$t$ intervals for returns, and resample whole seeds 20,000 times for failure-risk differences. Crack belief controllers use two policy replicates per component, and the main warehouse controllers use three per crossing.
+
+\section{An inspection that changed a repair decision}\label{sec:episode}
+On exploratory component 202, the growth rate was $2.10\times 10^{-11}$, about twice the prior median. Table~\ref{tab:episode} follows the same component under the planner and CE-mean. Until block five the two controllers had taken the same actions and estimated the same mean crack length. The planner paid for a reading. CE-mean continued to run.
+
+\begin{figure}[tbp]\centering
+\refstepcounter{table}\label{tab:episode}
+\parbox{0.96\linewidth}{\small\textbf{Table \thetable.} Seed index 202, first policy replicate. Beliefs precede the action. The reading arrives at the end of the block. Lengths are in mm, rate moments use $\ell=\ln(C/C_0)$, and CE uses the arithmetic mean of $C$.}\par\medskip
+\small
+\begin{tabular}{rcrlrrrl}
+\hline
+& \multicolumn{4}{c}{Full planner} & \multicolumn{3}{c}{CE-mean}\\
+Block & $a$ mean (SD) & $\ell$ mean (SD) & Action & Reading & $a$ & $C/C_0$ & Action\\ \hline
+5 & 1.69 (0.78) & 0.00 (0.54) & inspect & 2.93 & 1.69 & 1.15 & run\\
+6 & 2.55 (0.53) & 0.51 (0.22) & run & --- & 2.03 & 1.14 & run\\
+7 & 3.35 (0.93) & 0.51 (0.22) & run & --- & 2.46 & 1.11 & run\\
+8 & 4.65 (1.78) & 0.51 (0.22) & run & --- & 2.96 & 1.08 & run\\
+9 & 7.15 (4.08) & 0.51 (0.22) & repair & --- & 3.48 & 1.05 & run\\
+10 & 1.16 (0.03) & 0.51 (0.22) & run & --- & 4.02 & 1.01 & run\\
+\hline
+\end{tabular}
+\end{figure}
+
+The reading was 2.93\,mm, below the periodic controller's 4\,mm repair threshold. Its value was in the growth rate it implied. The standard deviation of the log rate fell from 0.54 to 0.22. Three blocks later, using that reading and the intervening survival evidence, the planner estimated a crack of $7.15\pm4.08$\,mm (mean and standard deviation). It repaired at the start of block nine. With only survival to go on, CE-mean estimated 3.48\,mm and ran. The planner completed all 80 blocks. CE-mean ruptured during block ten.
+
+This trajectory also supplies a physical counterfactual. Running and inspecting have the same transition. Had the planner kept operating through block ten without the block-nine repair, it would have ruptured on the same block as CE-mean. We selected this episode to illustrate a reading that changed a later decision. The performance estimates use every component.
+
+\section{Selective inspection against a tuned schedule}\label{sec:schedule}
+We tuned the periodic controller on 200 training components. Of 48 combinations, the highest return came from waiting two run blocks before inspecting and repairing when the most recent reading reached 4\,mm. We froze that schedule for both evaluation batches. On the exploratory components the adaptive planner used 4.02 inspections per episode against 23.82 for the schedule and gained 1.21 $\ci{0.50}{1.92}$ return units.
+
+On the independent holdout the planner averaged 4.22 inspections per episode against the schedule's 23.74, with 6.06 repairs against 5.99 (Table~\ref{tab:outcomes}). The planner ruptured in 8 of 400 runs and the schedule in 6 of 200. The paired rupture-risk difference was $-1.00$ percentage point $\ci{-3.75}{1.75}$.
+
+Under the prices in Section~1, the schedule spent 1.73 discounted units per episode on inspections and the planner spent 0.60. Saving 19.52 inspections therefore contributed 1.13 units to the difference in return. Operating revenue contributed another 0.105 units, repair charges $-0.089$, and rupture penalties $+0.171$. Together these brought mean discounted return from 16.04 to 17.36, an 8.2\% increase (paired gain 1.32, 95\% interval $\ci{0.70}{1.93}$, Holm-adjusted $p=3.62\times10^{-5}$).
+
+\section{What the inspections bought}\label{sec:bought}
+CE-mean supplied one trajectory to the search and bought no readings. It ruptured in 396 of 400 holdout runs. The full planner gained 16.79 $\ci{15.62}{17.96}$ over CE-mean. Matched OLF kept the distribution and repaired 13.65 times per episode without inspecting. It recovered 15.65 $\ci{14.37}{16.93}$ units over CE-mean. The planner bought 4.22 readings per episode and repaired 6.06 times. Anticipating readings gained 1.14 $\ci{0.64}{1.64}$ over matched OLF. The planner also ruptured more often, in 8 of 400 runs against 2 of 400, a paired risk difference of $+1.50$ percentage points $\ci{0.00}{3.25}$. All three declared holdout comparisons, against CE-mean, matched OLF and the periodic schedule, passed the Holm rule (largest adjusted $p=3.62\times10^{-5}$). On the exploratory components the corresponding differences were 15.57 $\ci{14.44}{16.71}$ and 1.64 $\ci{1.16}{2.11}$.
+
+\paragraph{A conservative point estimate.}
+An operator could plan on the longest crack among the 50 posterior representatives. On every holdout run this prespecified rule took the same sequence of actions. It repaired 15 times, bought no readings and had zero observed ruptures. Its mean return was 16.32. The planner gained 1.04 $\ci{0.53}{1.54}$ over this rule and ruptured 8 times where the rule never did (risk difference $+2.00$ points $\ci{0.50}{3.75}$). The controller given the material growth rate at the start gained 1.48 $\ci{1.02}{1.94}$ over the planner. Both comparisons are exploratory.
+
+\begin{figure}[tbp]\centering
+\refstepcounter{table}\label{tab:outcomes}
+\parbox{0.95\linewidth}{\small\textbf{Table \thetable.} Outcomes on fresh crack components and development warehouse crossings. Returns and action counts average all listed runs. The failure column gives raw counts. Repeated runs on a seed share the physical instance.}\par\medskip
+\small
+\begin{tabular}{lrrrr}
+\hline
+Crack controller & Return & Ruptures / runs & Inspections/run & Repairs/run\\ \hline
+Run to failure & 0.57 & 198/200 & 0.00 & 0.00\\
+CE-mean & 0.57 & 396/400 & 0.00 & 0.00\\
+Matched OLF & 16.22 & 2/400 & 0.00 & 13.65\\
+Longest particle & 16.32 & 0/400 & 0.00 & 15.00\\
+Periodic inspection & 16.04 & 6/200 & 23.74 & 5.99\\
+Full planner & 17.36 & 8/400 & 4.22 & 6.06\\
+Known growth rate & 18.84 & 0/200 & 0.00 & 4.63\\ \hline
+Warehouse controller & Return & Collisions / runs & \multicolumn{2}{c}{Stops/run}\\ \hline
+CE-mean & 4.67 & 66/600 & \multicolumn{2}{c}{0.17}\\
+Tuned slow zone & 7.30 & 0/200 & \multicolumn{2}{c}{6.07}\\
+Full planner & 8.75 & 13/600 & \multicolumn{2}{c}{1.22}\\
+Matched OLF & 8.86 & 11/600 & \multicolumn{2}{c}{1.27}\\
+Known payload & 9.79 & 0/600 & \multicolumn{2}{c}{1.24}\\ \hline
+\end{tabular}
+\end{figure}
+
+A reading has value when it changes a later repair decision. Comparing the planner with the schedule measures the practical value of choosing when to inspect. Comparing it with matched OLF measures the gain from anticipating a reading once the controller already protects against uncertain crack growth.
+
+\section{Does it pay to anticipate a reading that arrives while moving?}\label{sec:moving}
+A crack measurement requires an inspection. At the crossing, lidar is available whenever the robot can see past the rack. Both the planner and matched OLF can brake for a hidden mover and react when it appears. The planner can also consider how slowing now might change what it sees before committing to the crossing.
+
+The warehouse planner stopped 1.22 times per run and CE-mean stopped 0.17 times. The planner gained 4.08 return units $\ci{2.41}{5.75}$ and reduced collision risk by 8.83 percentage points (planner minus CE, $\ci{-12.33}{-5.67}$). Substituting the mode for the mean left a return gap of 3.74 $\ci{2.03}{5.45}$. Matched OLF gained 4.18 $\ci{2.45}{5.92}$ over CE-mean. Its gain leaves little to attribute to observation branching at this budget. The full planner minus OLF estimate was $-0.11$ $\ci{-0.74}{0.53}$ (Figure~\ref{fig:contrasts}). Gains or losses of several tenths of a return unit remain consistent with these data.
+
+\paragraph{Which uncertainty mattered?}
+Replacing the mover's uncertain position, speed, controller state and speed command by their means at the root cost 3.54 $\ci{1.94}{5.14}$ return units. The remaining difference from CE-mean was 0.54 $\ci{-0.23}{1.31}$. These coupled substitutions implicate uncertainty about the mover and leave open how much each of its coordinates contributes.
+
+The robot also estimated payload through its acceleration. At the last filter update in each of 200 planner runs, median posterior standard deviation was 3.26\,kg, down from a prior standard deviation of about 26\,kg. Median absolute error was 1.67\,kg. The estimate came within 3\,kg of truth on 154 runs and within 5\,kg on 191. These counts describe point-estimation error. Interval calibration would require a separate coverage calculation.
+
+\begin{figure}[tbp]\centering
+\includegraphics[width=0.58\linewidth]{t1t2/corrected-v1/warehouse/posterior-sigma.png}
+\refstepcounter{figure}\label{fig:mass}
+\parbox{0.95\linewidth}{\small\textbf{Figure \thefigure.} Warehouse payload inference from odometry and the dynamics model. Each time point summarizes episodes still supplying a filter update, so the population changes as robots reach the goal or collide. Last-update statistics above include all 200 episodes.}
+\end{figure}
+
+Substituting the prior mean payload at each decision root cost 0.71 $\ci{-0.16}{1.58}$. Centering payload particles at truth and retaining their spread gained 0.78 $\ci{0.15}{1.40}$ over narrowing that spread. Both substitutions occur after filtering. In a separate experiment, the robot knew its true payload from departure and used it throughout motion estimation while still inferring the mover's state. Return increased by 1.04 $\ci{0.43}{1.65}$. Across three replicates on 200 development crossings, the informed robot reached the goal in all 600 runs and the ordinary planner collided in 13. The collision-risk difference was $-2.17$ percentage points $\ci{-3.50}{-1.00}$. Zero observed collisions leaves uncertainty about risk on new crossings.
+
+\section{Looking farther ahead and changing the solver}\label{sec:farther}
+The warehouse robot can learn while doing its ordinary work. Odometry arrives under every action. Lidar arrives when the geometry permits, and the robot can change its line of sight by moving. There is no dedicated inspection fee. Two other features could also make anticipating readings look unimportant. The default tree sees only one second ahead, and its rollouts can see through the rack. We varied each in a separate, budget-matched exploratory comparison on the same 200 warehouse seeds.
+
+\begin{figure}[tbp]\centering
+\refstepcounter{table}\label{tab:variants}
+\parbox{0.95\linewidth}{\small\textbf{Table \thetable.} One change at a time to the warehouse planner and matched OLF. Times are aggregate episode wall time divided by decision blocks. Intervals use within-seed paired return differences.}\par\medskip
+\small
+\begin{tabular}{lrrr}
+\hline
+Search and leaf policy & Planner minus OLF [95\% CI] & Planner s/block & OLF s/block\\ \hline
+Depth 2, full state & $-0.11\ \ci{-0.74}{0.53}$ & 0.50 & 0.44\\
+Depth 2, sensor-limited & $-0.24\ \ci{-1.01}{0.53}$ & 1.00 & 0.88\\
+Depth 3, full state & $-0.01\ \ci{-0.79}{0.78}$ & 10.02 & 8.30\\ \hline
+\end{tabular}
+\end{figure}
+
+The sensor-limited rollout observes the controlled robot and visible mover without measurement noise. For an occluded mover it uses an independent particle from the leaf belief and propagates that guess until visibility returns. The depth-three change extends lookahead to 1.5\,s. Both comparisons had Holm-adjusted $p=1$ in the declared two-test exploratory family. The estimates leave open a gain from other horizons or leaf policies. Distinguishing the passive-sensing explanation would require varying what the robot can observe as it moves.
+
+\paragraph{A second solver and filter.}
+We ran POMCPOW, a particle-based tree search for continuous observations, from its POMDPs.jl package without changes~\cite{sunberg}. With the warehouse filter and heuristic rollouts it gained 3.77 $\ci{1.95}{5.58}$ over CE-mean. With random rollouts, the difference between our planner and POMCPOW was 0.50 $\ci{-0.65}{1.65}$. In a further check, random-rollout POMCPOW and the ParticleFilters.jl bootstrap filter with custom particle roughening, mover rejuvenation and terminal-weight handling gained 2.65 $\ci{0.35}{4.95}$ over the suite's CE-mean. In that experiment the environment, filter predictions and tree expansions all called the DecisionSystems.jl transition on the compiled robot model. The comparison with CE-mean changes both search and filtering. Holding POMCPOW fixed, the filter swap alone gave $-0.93$ $\ci{-2.50}{0.64}$. All four comparisons use development seeds.
+
+\paragraph{Return, collisions and decision time.}
+A slow-zone controller, tuned on these same seeds, slowed within 3\,m of the crossing and used a 4\,m threshold for a reactive stop. Compared with this controller, the planner gained 1.45 $\ci{0.81}{2.09}$ return units and had 13 collisions in 600 runs against zero in 200. The paired risk difference was $+2.17$ percentage points $\ci{1.00}{3.50}$. For the zero-event arm the exact 95\% rate interval extends to 1.8\%. The seed bootstrap alone cannot estimate that unseen risk.
+
+At 0.50\,s per block the default warehouse computation already consumed the 0.5\,s decision interval on average. A real-time claim would require deadline measurements. The crack timing experiment used ten interleaved, single-thread decisions on one fixed prior after warm-up. Using the 50 representatives of the initial crack prior, median search times were 79.3\,ms for the planner, 70.9\,ms for matched OLF, and 10.7\,ms for plain OLF on a shared host. Timing the whole warehouse episode and timing the crack search on a fixed root answer different questions.
+
+\section{A rupture the simulator did not record}\label{sec:wrong}
+An earlier version of this crack study undercounted ruptures. The solver's event finder can stop integration a few floating-point units below 50\,mm. On one run it stopped at the largest double-precision number below 0.05\,m, about $7\times10^{-18}$\,m short. The reward and the terminal test compared that length with 50\,mm exactly, so the episode recorded survival, and the controller could go on to repair a component that had already ruptured. Replaying 400 archived planner runs found 40 solver rupture events where 26 had been recorded. With the callback fixed and every controller replanning, the planner averaged 15.93 return units with 34 ruptures in 400 runs, against 15.98 and 6 of 200 for the periodic schedule.
+
+The remaining fault was the estimator. The particle filter started from 50 random growth rates. At the final decision of all 26 originally recorded failures, the true crack was longer than every particle with positive weight. Conditioning on the full history of readings and survival (Section~\ref{sec:controllers}) raised the planner to 17.18 with 11 ruptures in 400 on the same exploratory components. The callback now writes the absorbing crack length before it terminates, and a check asserts on every simulated block that the event and the terminal test agree. A solver event and a threshold on the solver's output are two definitions of one failure. They need a test that they agree.
+
+\section{Where these results stop}\label{sec:limits}
+The search looks two blocks ahead, three in one warehouse test, and its default leaf rollouts see each sampled state. Anticipating readings may pay at the crossing under other horizons or leaf policies; Table~\ref{tab:variants} rules out only the two changes it lists. The crack estimator exploits a one-dimensional model in which the growth rate and the time since repair determine crack length. It does not carry over to the warehouse, which uses a particle filter with history recovery. We have not bounded the error of its 8,192-quantile grid. An offline check on archived histories found that the estimated rupture risk changed between grids of 16,384 and 32,768 quantiles.
+
+The warehouse results use one mover, one arrival prior and the 200 crossings used during development. The slow zone was tuned on those crossings and never collided in 200 runs, while the planner collided 13 times in 600. At 0.50\,s of computation per 0.5\,s block, the warehouse planner is not shown to run in real time.
+
+Both systems assume that the simulation used to predict motion also generated the observations. Model error on a physical component or robot could change both the quality of the posterior and the advantage of using it. A different rupture price could change which maintenance policy has the best return. The return comparisons apply at the reported prices.
+
+\section{Relation to prior work}
+Feldbaum posed the dual-control problem of choosing actions while learning about an uncertain system~\cite{feldbaum}. Bar-Shalom and Tse formalized the dual effect of control when actions influence both the system and uncertainty about it~\cite{dual}. Bertsekas describes certainty-equivalent and open-loop feedback approximations that motivate our two controls~\cite{bertsekas}. Mesbah surveys how stochastic model predictive controllers can select inputs to learn uncertain parameters~\cite{mesbah}. Our warehouse and crack experiments compare information supplied to an online search. A tuned model predictive controller would be a separate benchmark. A recent theoretical comparison by Maynard-Zhang et al.\ derives horizon-dependent performance gaps for a linear-quadratic system with bilinear observations~\cite{gaps}. Their open-loop benchmark chooses a sequence in advance. Our OLF controller replans on each real observation. We estimate achieved returns for finite-budget policies in nonlinear physical simulations.
+
+Structural inspection already has a substantial POMDP literature. Papakonstantinou and Shinozuka developed a structural-management formulation and compared solution methods~\cite{inspection}. Morato et al.\ coupled dynamic Bayesian networks to a POMDP and compared point-based policies with heuristics on fatigue deterioration~\cite{morato}. Straub computes the value of inspection and monitoring information with structural reliability methods~\cite{straub}. Our question is narrower. We give the same online search the full posterior, a single point, or a posterior whose future sensor readings it ignores. A periodic policy tuned on separate components provides an engineering reference for the inspection effort, return and rupture rate.
+
+There are several ways to approximate a plan over future beliefs; Kochenderfer et al.\ survey them~\cite{kochenderfer}. Platt et al.\ make belief evolution deterministic by assuming the most likely observation~\cite{platt}. SARSOP concentrates computation on beliefs reachable under near-optimal policies~\cite{sarsop}. POMCP uses a simulator to search sampled histories online~\cite{pomcp}. DESPOT searches a sparse tree built from sampled scenarios and regularizes policy size~\cite{despot}. Our branching and OLF controllers share a fixed search depth, so a paired comparison can measure what changes when the search accounts for a future reading.
+
+Ross et al.\ review the limits of full-observability approximations in online planning~\cite{ross}. Sunberg and Kochenderfer use likelihood-weighted particles in search with continuous observations~\cite{sunberg}. Our default leaf policy sees the sampled state, the assumption behind QMDP~\cite{qmdp} applied beyond the tree, which can discount the benefit of information there. Table~\ref{tab:variants} measures one change to that assumption while holding the physical warehouse model fixed.
+
+\section{Conclusion}
+Planning on the mean growth rate let nearly every held-out crack grow to rupture. Keeping the posterior and hedging over it recovered 15.65 of the full planner's 16.79-unit advantage. Anticipating inspection readings added 1.14 more, with six more ruptures in 400 runs than OLF. Anticipation is also what makes the planner inspect at all, since OLF never does. The planner bought 4.22 readings per episode against a tuned schedule's 23.74 and repaired 7.6 times fewer than OLF. Most of its 1.32-unit gain over the schedule came from inspection fees saved, and the rupture-risk comparison with the schedule remains unresolved.
+
+In exploratory warehouse runs, a controller could gain by braking for the possible states of a hidden mover even when its search ignored future lidar. Anticipating those readings produced no resolved gain in the three configurations tested. The same filter estimated payload from odometry to a median error of 1.67\,kg, and a robot told its payload at departure gained 1.04 $\ci{0.43}{1.65}$ units. For a new sensing decision, the same test is available. Give both controllers the current uncertainty and the readings that actually arrive, then let one plan its next action conditional on what it might see. The measured difference tells the operator what anticipating observations buys under that model, sensor and search budget.
+
+\paragraph{Reproducibility.}
+\begingroup\emergencystretch=3em
+Code and data are in the DecisionSystems.jl repository, hosted at \href{https://github.com/ven-k/DecisionSystems.jl}{\url{https://github.com/ven-k/DecisionSystems.jl}}. Runs used Julia 1.12.6 on AMD EPYC 9354 hosts with one thread per process; each suite stores its launch hashes or environment manifest. All experiment directories are under \path{paper/t1t2}. The crack episodes, periodic tuning grid, frozen holdout plan, launch hashes and per-cohort estimates are in \path{crack-history-v1}. The warehouse episodes and filter diagnostics are in \path{corrected-v1/warehouse}. Data for deeper warehouse search are in \path{probing-v1}. The filter and payload experiments are in \path{stockpf} and \path{known-payload-v1}. Scripts for the traced episode and the figures are in \path{paper/scripts}.
+
+\par\endgroup
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{2pt}\setlength{\parsep}{0pt}\setlength{\parskip}{0pt}
+\bibitem{howard} R. A. Howard. Information value theory. \emph{IEEE Transactions on Systems Science and Cybernetics}, 2(1), 22--26, 1966. \href{https://doi.org/10.1109/TSSC.1966.300074}{doi:10.1109/TSSC.1966.300074}.
+\bibitem{paris} P. Paris and F. Erdogan. A critical analysis of crack propagation laws. \emph{Journal of Basic Engineering}, 85, 528--533, 1963. \href{https://doi.org/10.1115/1.3656900}{doi:10.1115/1.3656900}.
+\bibitem{mtk} Y. Ma, S. Gowda, R. Anantharaman, C. Laughman, V. Shah and C. Rackauckas. ModelingToolkit: A composable graph transformation system for equation-based modeling. Preprint, 2021. \href{https://arxiv.org/abs/2103.05244}{arXiv:2103.05244}.
+\bibitem{paperb} V. Bhat. DecisionSystems.jl: Closing the loop between physics and decisions. Preprint, Zenodo, 2026. \href{https://doi.org/10.5281/zenodo.24698326}{doi:10.5281/zenodo.24698326}.
+\bibitem{diffeq} C. Rackauckas and Q. Nie. DifferentialEquations.jl: A performant and feature-rich ecosystem for solving differential equations in Julia. \emph{Journal of Open Research Software}, 5(1), 15, 2017. \href{https://doi.org/10.5334/jors.151}{doi:10.5334/jors.151}.
+\bibitem{kochenderfer} M. J. Kochenderfer, T. A. Wheeler and K. H. Wray. \emph{Algorithms for Decision Making}. MIT Press, 2022.
+\bibitem{qmdp} M. L. Littman, A. R. Cassandra and L. P. Kaelbling. Learning policies for partially observable environments: Scaling up. \emph{Proceedings of the 12th International Conference on Machine Learning}, 362--370, 1995. \href{https://doi.org/10.1016/B978-1-55860-377-6.50052-9}{doi:10.1016/B978-1-55860-377-6.50052-9}.
+\bibitem{straub} D. Straub. Value of information analysis with structural reliability methods. \emph{Structural Safety}, 49, 75--85, 2014. \href{https://doi.org/10.1016/j.strusafe.2013.08.006}{doi:10.1016/j.strusafe.2013.08.006}.
+\bibitem{pomdps} M. Egorov, Z. N. Sunberg, E. Balaban, T. A. Wheeler, J. K. Gupta and M. J. Kochenderfer. POMDPs.jl: A framework for sequential decision making under uncertainty. \emph{Journal of Machine Learning Research}, 18, 2017. \href{https://www.jmlr.org/papers/v18/16-300.html}{Publisher's paper}.
+\bibitem{holm} S. Holm. A simple sequentially rejective multiple test procedure. \emph{Scandinavian Journal of Statistics}, 6(2), 65--70, 1979. \href{https://www.jstor.org/stable/4615733}{Journal archive}.
+\bibitem{sunberg} Z. Sunberg and M. Kochenderfer. Online algorithms for POMDPs with continuous state, action, and observation spaces. \emph{ICAPS}, 259--263, 2018. \href{https://arxiv.org/abs/1709.06196}{arXiv:1709.06196}.
+\bibitem{feldbaum} A. A. Feldbaum. Dual control theory. I. \emph{Avtomatika i Telemekhanika}, 21(9), 1240--1249, 1960. \href{https://www.mathnet.ru/eng/at12624}{Journal archive}.
+\bibitem{dual} Y. Bar-Shalom and E. Tse. Dual effect, certainty equivalence, and separation in stochastic control. \emph{IEEE Transactions on Automatic Control}, 19, 494--500, 1974. \href{https://doi.org/10.1109/TAC.1974.1100635}{doi:10.1109/TAC.1974.1100635}.
+\bibitem{bertsekas} D. P. Bertsekas. \emph{Dynamic Programming and Stochastic Control}. Academic Press, 1976. \href{https://web.mit.edu/dimitrib/www/Bertsekas_1976_dynamic-programming.pdf}{Author's edition}.
+\bibitem{mesbah} A. Mesbah. Stochastic model predictive control with active uncertainty learning: A survey on dual control. \emph{Annual Reviews in Control}, 45, 107--117, 2018. \href{https://doi.org/10.1016/j.arcontrol.2017.11.001}{doi:10.1016/j.arcontrol.2017.11.001}.
+\bibitem{gaps} L. Maynard-Zhang, S. Choi, Y. Sattar, Y. Jedra, S. Dean and M. Fazel. Performance gaps between open-loop, certainty-equivalent, and optimal control under action-dependent observations. Preprint, 2026. \href{https://arxiv.org/abs/2610.33412}{arXiv:2610.33412}.
+\bibitem{inspection} K. G. Papakonstantinou and M. Shinozuka. Planning structural inspection and maintenance policies via dynamic programming and Markov processes. Part I: Theory. \emph{Reliability Engineering \& System Safety}, 130, 202--213, 2014. \href{https://doi.org/10.1016/j.ress.2014.04.005}{doi:10.1016/j.ress.2014.04.005}.
+\bibitem{morato} P. G. Morato, K. G. Papakonstantinou, C. P. Andriotis, J. S. Nielsen and P. Rigo. Optimal inspection and maintenance planning for deteriorating structural components through dynamic Bayesian networks and Markov decision processes. \emph{Structural Safety}, 94, 102140, 2022. \href{https://doi.org/10.1016/j.strusafe.2021.102140}{doi:10.1016/j.strusafe.2021.102140}.
+\bibitem{platt} R. Platt Jr., R. Tedrake, L. P. Kaelbling and T. Lozano-P\'erez. Belief space planning assuming maximum likelihood observations. \emph{Robotics: Science and Systems VI}, 2010. \href{https://www.roboticsproceedings.org/rss06/p37.html}{Proceedings}.
+\bibitem{sarsop} H. Kurniawati, D. Hsu and W. S. Lee. SARSOP: Efficient point-based POMDP planning by approximating optimally reachable belief spaces. \emph{Robotics: Science and Systems IV}, 2008. \href{https://rdl.cecs.anu.edu.au/papers/rss08_SARSOP.pdf}{Authors' PDF}.
+\bibitem{pomcp} D. Silver and J. Veness. Monte-Carlo planning in large POMDPs. \emph{Advances in Neural Information Processing Systems}, 23, 2010. \href{https://papers.neurips.cc/paper_files/paper/2010/file/edfbe1afcf9246bb0d40eb4d8027d90f-Paper.pdf}{Proceedings}.
+\bibitem{despot} N. Ye, A. Somani, D. Hsu and W. S. Lee. DESPOT: Online POMDP planning with regularization. \emph{Journal of Artificial Intelligence Research}, 58, 231--266, 2017. \href{https://arxiv.org/abs/1609.03250}{Authors' paper}.
+\bibitem{ross} S. Ross, J. Pineau, S. Paquet and B. Chaib-draa. Online planning algorithms for POMDPs. \emph{Journal of Artificial Intelligence Research}, 32, 663--704, 2008. \href{https://jair.org/index.php/jair/article/download/10559/25275}{Publisher's PDF}.
+\end{thebibliography}
+\end{document}
