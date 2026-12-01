@@ -6,7 +6,10 @@
 \newcommand{\href}[2]{\leavevmode\pdfstartlink attr{/Border [0 0 0]} user{/Subtype/Link/A<</S/URI/URI(\pdfescapestring{\detokenize{#1}})>>}#2\pdfendlink}
 \pdfinfo{/Title (Value of caution and inspection in belief-space planning)
          /Author (Venkateshprasad Bhat)
-         /Contact (bhat.k.ven@gmail.com)}
+         /Contact (bhat.k.ven@gmail.com)
+         /Subject (Certainty equivalence, belief-space planning and the value of information on ODE models)
+         /Keywords (POMDP; certainty equivalence; belief-space planning; value of information; particle filter; inspection planning; Julia; DecisionSystems.jl)}
+\pdfsuppressptexinfo=-1
 \setlength{\parindent}{1.15em}
 \setlength{\parskip}{0.23em plus 0.15em}
 \flushbottom
@@ -243,7 +246,7 @@ In exploratory warehouse runs, a controller could gain by braking for the possib
 
 \paragraph{Reproducibility.}
 \begingroup\emergencystretch=3em
-Code and data are in the DecisionSystems.jl repository, hosted at \href{https://github.com/ven-k/DecisionSystems.jl}{\url{https://github.com/ven-k/DecisionSystems.jl}}. Runs used Julia 1.12.6 on AMD EPYC 9354 hosts with one thread per process; each suite stores its launch hashes or environment manifest. All experiment directories are under \path{paper/t1t2}. The crack episodes, periodic tuning grid, frozen holdout plan, launch hashes and per-cohort estimates are in \path{crack-history-v1}. The warehouse episodes and filter diagnostics are in \path{corrected-v1/warehouse}. Data for deeper warehouse search are in \path{probing-v1}. The filter and payload experiments are in \path{stockpf} and \path{known-payload-v1}. Scripts for the traced episode and the figures are in \path{paper/scripts}.
+Code and data are in the DecisionSystems.jl repository at commit 1ad762a, hosted at \href{https://github.com/ven-k/DecisionSystems.jl/tree/1ad762a9158cf89e5218a0fed04c2941f3b3843d}{\url{https://github.com/ven-k/DecisionSystems.jl/tree/1ad762a}}. Runs used Julia 1.12.6 on AMD EPYC 9354 hosts with one thread per process; each suite stores its launch hashes or environment manifest. All experiment directories are under \path{paper/t1t2}. The crack episodes, periodic tuning grid, frozen holdout plan, launch hashes and per-cohort estimates are in \path{crack-history-v1}. The warehouse episodes and filter diagnostics are in \path{corrected-v1/warehouse}. Data for deeper warehouse search are in \path{probing-v1}. The filter and payload experiments are in \path{stockpf} and \path{known-payload-v1}. Scripts for the traced episode and the figures are in \path{paper/scripts}.
 
 \par\endgroup
 
