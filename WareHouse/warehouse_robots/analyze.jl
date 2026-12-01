@@ -8,7 +8,8 @@
 #        WareHouse/warehouse_robots/analyze.jl
 
 using Statistics, Printf, Random
-using Plots
+include(joinpath(@__DIR__, "../../paper/t1t2/seed_statistics.jl"))
+get(ENV,"PLOT","1") == "1" && (@eval using Plots)
 
 const RUNS = get(ENV, "RUNS", joinpath(@__DIR__, "results"))
 const OUT  = get(ENV, "OUT", RUNS)
@@ -51,11 +52,8 @@ function load_filter(dir, policy)
 end
 
 # --- Small exact/approximate statistics (no extra dependencies) --------------------
-# Student-t 0.975 quantile, Cornish–Fisher expansion in 1/ν (error < 1e-3 for ν ≥ 10).
-function t975(nu)
-  z = 1.959963984540054
-  z + (z^3 + z) / (4nu) + (5z^5 + 16z^3 + 3z) / (96nu^2) + (3z^7 + 19z^5 + 17z^3 - 15z) / (384nu^3)
-end
+# Student-t quantile from the pinned Distributions dependency.
+t975(nu) = Distributions.quantile(Distributions.TDist(nu), 0.975)
 
 function mean_ci(x)
   n = length(x); m = mean(x); h = t975(n - 1) * std(x) / sqrt(n)
@@ -115,19 +113,19 @@ const PAIRS = [("planner", "ce-mean", "T1 headline: belief planning vs CE (mean)
                ("planner", "pomcpow", "T1.4: BeliefPlanner vs stock POMCPOW (same filter)"),
                ("planner", "pomcpow-h", "T1.4: BeliefPlanner vs POMCPOW with the planner's rollout policy"),
                ("pomcpow-h", "ce-mean", "T1.4: POMCPOW (heuristic rollouts) vs CE (mean)"),
-               ("planner", "payload-prior", "T2.1: value of payload information (full − prior-mean payload)"),
-               ("payload-oracle", "planner", "T2.1: gap to knowing (oracle − full)"),
-               ("payload-oracle", "payload-prior", "T2.1: full information value (oracle − prior-mean payload)"),
-               ("payload-recentred", "planner", "T2.1 spread vs location: filter's payload spread centred on the truth − full"),
-               ("payload-recentred", "payload-oracle", "T2.1 spread vs location: recentred spread − point at the truth"),
-               ("payload-narrow", "payload-oracle", "T2.1 is it physics: 30×-narrowed spread − point at the truth"),
-               ("payload-recentred", "payload-narrow", "T2.1 is it physics: full-width − 30×-narrowed spread"),
-               ("planner", "mover-mean", "value of the mover belief's spread"),
+               ("planner", "payload-prior", "root payload substitution: full − prior mean"),
+               ("payload-oracle", "planner", "root true-payload substitution − full"),
+               ("payload-oracle", "payload-prior", "root true-payload substitution − prior mean"),
+               ("payload-recentred", "planner", "root payload substitution: filter's payload spread centred on the truth − full"),
+               ("payload-recentred", "payload-oracle", "root payload substitution: recentred spread − point at the truth"),
+               ("payload-narrow", "payload-oracle", "root payload spread substitution: 30×-narrowed spread − point at the truth"),
+               ("payload-recentred", "payload-narrow", "root payload spread substitution: full-width − 30×-narrowed spread"),
+               ("planner", "mover-mean", "collapse of mover position; speed; controller state; command"),
                ("mover-mean", "ce-mean", "what remains after collapsing the movers"),
-               ("planner", "planner-olf", "probing: value of anticipated observations within the lookahead"),
-               ("planner-olf", "ce-mean", "caution: value of planning over the belief's spread"),
-               ("planner", "planner-olf-cm", "probing (compute-matched OLF, n_leaf 144): value of anticipated observations within the lookahead"),
-               ("planner-olf-cm", "ce-mean", "caution (compute-matched OLF, n_leaf 144): value of planning over the belief's spread")]
+               ("planner", "planner-olf", "observation-branching contrast within this lookahead and leaf approximation"),
+               ("planner-olf", "ce-mean", "OLF − CE contrast"),
+               ("planner", "planner-olf-cm", "observation-branching contrast (nominal leaf count matched; OLF n_leaf 144)"),
+               ("planner-olf-cm", "ce-mean", "OLF-cm − CE contrast (n_leaf 144)")]
 
 fmt_ci(m, lo, hi; d = 2) = @sprintf("%+.*f [%+.*f, %+.*f]", d, m, d, lo, d, hi)
 fmt_pct(k, n) = (lo_hi = cp_ci(k, n); @sprintf("%d/%d (%.1f%%; %.1f–%.1f%%)", k, n, 100k / n, 100lo_hi[1], 100lo_hi[2]))
@@ -228,6 +226,7 @@ function sigma_bands(frows; min_live = MIN_LIVE)
     push!(out, (block = b, t = b * DT, n = length(rs),
                 sd_q25 = quantile(sd, 0.25), sd_med = median(sd), sd_q75 = quantile(sd, 0.75),
                 err_q25 = quantile(err, 0.25), err_med = median(err), err_q75 = quantile(err, 0.75),
+                within3 = count(<=(3.0),err), within5 = count(<=(5.0),err),
                 frac_rejuv = count(r -> r.n_rejuv > 0, rs) / length(rs),
                 frac_resample = count(r -> r.resampled, rs) / length(rs)))
   end
@@ -244,12 +243,12 @@ end
 function plot_bands(path, bands, nep)
   t = [b.t for b in bands]
   plt = plot(; size = (760, 520), dpi = 150, legend = :outerbottom, legendcolumns = 2,
-    legendfontsize = 7, left_margin = 4Plots.mm,
+    legendfontsize = 7, left_margin = 4 * Plots.mm,
     xlabel = "time in episode [s]", ylabel = "payload posterior [kg]", yscale = :log10,
     ylims = (0.5, 40), yticks = ([1, 2, 3, 5, 10, 20, 30], ["1", "2", "3", "5", "10", "20", "30"]),
-    title = "Payload posterior (odometry only, no load sensor) — belief planner's filter, $nep paired episodes",
+    title = "Payload posterior (without a direct payload sensor) — belief planner's filter, $nep paired episodes",
     titlefontsize = 9)
-  hspan!(plt, [3, 5]; color = :gray, alpha = 0.15, label = "claimed ±3–5 kg")
+  hspan!(plt, [3, 5]; color = :gray, alpha = 0.15, label = "reference SD band 3–5 kg")
   hline!(plt, [MP_PRIOR_SD]; color = :black, ls = :dot, label = "prior sd (U(0,90)) = 26 kg")
   plot!(plt, t, [b.sd_med for b in bands];
     ribbon = ([b.sd_med - b.sd_q25 for b in bands], [b.sd_q75 - b.sd_med for b in bands]),
@@ -270,10 +269,15 @@ function main()
   names = [q * s for q in ORDER for s in REPS if haskey(eps, q * s)]
   views = Set(["planner", "ce-mean", "ce-map", "payload-prior", "payload-oracle", "payload-recentred",
                "payload-narrow", "mover-mean", "planner-olf", "planner-olf-cm"])
+  if get(ENV,"CORRECTED","0")=="1"
+    labels=[p*s for p in views for s in REPS if !(p=="ce-map" && s=="-r3")]
+    append!(labels,["pomcpow","pomcpow-h"])
+    validate_status_labels(eps,RUNS,labels)
+  end
   pairs = copy(PAIRS)
   for p in ("planner", "ce-mean", "ce-map", "payload-prior", "payload-oracle", "payload-recentred",
             "payload-narrow", "mover-mean", "planner-olf", "planner-olf-cm"), s in REPS[2:end]
-    push!(pairs, (p, p * s, "noise floor: same policy, policy RNG re-drawn"))
+    push!(pairs, (p, p * s, "replicate difference (signed, not a noise magnitude)"))
   end
   for (k, s) in enumerate(REPS), (a, b, what) in PAIRS
     k == 1 && continue
@@ -282,6 +286,7 @@ function main()
   n = length(eps[names[1]])
   seeds = [e.seed_index for e in eps[names[1]]]
   for p in names
+    @assert length(unique(e.seed_index for e in eps[p])) == length(eps[p]) "duplicate seed for $p"
     @assert [e.seed_index for e in eps[p]] == seeds "seed sets differ for $p"
     for (x, y) in zip(eps[p], eps[names[1]])
       @assert (x.mp, x.sm0, x.vc0) == (y.mp, y.sm0, y.vc0) "pairing broken: $p seed $(x.seed_index)"
@@ -299,19 +304,28 @@ function main()
   frows = haskey(eps, "planner") ? load_filter(RUNS, "planner") : NamedTuple[]
   bands = isempty(frows) ? NamedTuple[] : sigma_bands(frows)
 
+  write_seed_returns(eps,PAIRS)
   io = IOBuffer()
   println(io, "# T1/T2 paired suite — measured results (K = 1)\n")
+  if abspath(RUNS)==normpath(joinpath(@__DIR__,"../../paper/t1t2/runs"))
+    println(io,"Historical baseline b84f80a data, reanalyzed with seed-clustered statistics. These outcomes retain the audited filter defects; this is not a corrected-filter experiment.\n")
+  elseif get(ENV,"CORRECTED","0")=="1"
+    println(io,"Corrected survival-aware suite. Exact implementation, recovery settings and diagnostics are recorded in manifest.json and the per-decision CSVs. Incomplete declared status sets are rejected. All warehouse contrasts remain exploratory.\n")
+  end
   println(io, "Generated by `WareHouse/warehouse_robots/analyze.jl` from `$(relpath(RUNS, OUT))/` (raw per-episode and per-filter-step CSVs). ",
               "Seeds `SEED + 1 … SEED + $(seeds[end])`, `SEED = 20260809`; every policy ran the identical episodes ",
               "(payload, mover phase and speed checked equal per seed); environment and policy RNG streams separate (`policy_seed`). ",
               "γ = 0.98, horizon 60 blocks × 0.5 s. Planner budget for every BeliefPlanner view: 60 particles, depth 2, n_obs 6, n_leaf 24, roll_h 20 (except `planner-olf-cm`: n_leaf 144, see below). ",
-              "CIs: means use Student-t on per-episode (paired) values; bootstrap = 20k percentile resamples; collision rates Clopper–Pearson exact.\n")
+              "Reward: +1/metre, −0.25/block, −60/collision, +4 on reaching the goal. ",
+              "CIs: means use Student-t on per-episode (paired) values; bootstrap = 20k percentile resamples (Xoshiro seed 1); collision rates Clopper–Pearson exact.\n")
   isempty(szline) || println(io, szline, "\n")
   any(p -> startswith(p, "planner-olf"), names) &&
     println(io, "Open-loop feedback views (same filter, belief and depth; no observation branching inside the lookahead; ",
-                "leaf rollouts act on each particle's true state, so planner − OLF is probing within the lookahead only): ",
+                "leaf rollouts act on each particle's true state, the contrast concerns only these approximate policies): ",
                 "`planner-olf` keeps n_leaf 24 (72 leaf rollouts per root action vs the planner's 432); ",
-                "`planner-olf-cm` uses n_leaf 144 (432, compute-matched).\n")
+                "`planner-olf-cm` uses n_leaf 144 (432, nominal-leaf-count-matched).\n")
+  clustered_safety(io,eps,PAIRS,:collided)
+  println(io, "Root payload substitutions retain the state marginal and weights. They are not conditional information oracles. All historical comparisons are exploratory.\n")
   println(io, "## Per-policy\n")
   policy_table(io, eps, names)
   println(io, "\n## Paired differences (same seeds)\n")
@@ -324,8 +338,9 @@ function main()
   payload_breakdown(io, eps, [("planner", "ce-mean"), ("planner", "ce-map"), ("planner", "payload-prior"),
                               ("payload-oracle", "planner"), ("payload-recentred", "planner"),
                               ("payload-recentred", "payload-oracle"), ("planner", "slow-zone")])
-  println(io, "\n## Collision-rate power (per arm, 80% power, two-sided α = 0.05, normal approximation)\n")
-  println(io, "| comparison | observed rates | n per arm needed |")
+  println(io, "\n## Historical unpaired normal approximation (not a paired-design power guarantee)\n")
+  println(io, "A future safety-powered study needs a design-specific calculation fixed before seeing outcomes. These historical approximations do not describe the repeated-seed design.\n")
+  println(io, "| comparison | observed rates | historical unpaired approximation |")
   println(io, "|---|---|---|")
   for (a, b) in [("planner", "slow-zone"), ("planner", "ce-mean"), ("planner", "payload-prior")]
     (haskey(eps, a) && haskey(eps, b)) || continue
@@ -389,6 +404,12 @@ function main()
             median(lasterr), quantile(lasterr, 0.25), quantile(lasterr, 0.75), quantile(lasterr, 0.9),
             100count(x -> 3 <= x <= 5, lastsd) / length(lastsd), 100count(<(3), lastsd) / length(lastsd),
             100count(>(5), lastsd) / length(lastsd))
+    @printf(io, "\nLast-step absolute-error coverage: within 3 kg %d/%d (%.1f%%); within 5 kg %d/%d (%.1f%%). These are error tolerances, not credible-interval coverage. No calibrated credible intervals are claimed.\n",count(<=(3.0),lasterr),length(lasterr),100mean(lasterr .<= 3),count(<=(5.0),lasterr),length(lasterr),100mean(lasterr .<= 5))
+    open(joinpath(OUT,"payload_accuracy.csv"),"w") do f
+      println(f,"time_s,n,sd_median,error_q25,error_median,error_q75,within3,within5")
+      for b in bands; println(f,join((b.t,b.n,b.sd_med,b.err_q25,b.err_med,b.err_q75,b.within3,b.within5),',')); end
+      println(f,join(("last",length(lasterr),median(lastsd),quantile(lasterr,.25),median(lasterr),quantile(lasterr,.75),count(<=(3.0),lasterr),count(<=(5.0),lasterr)),','))
+    end
     println(io, "\nFigure: `$(relpath(FIG, OUT))`; per-block band data: `posterior_sigma_bands.csv`.")
   end
   md = String(take!(io))
@@ -401,8 +422,8 @@ function main()
   end
   if !isempty(bands)
     write_bands(joinpath(OUT, "posterior_sigma_bands.csv"), bands)
-    plot_bands(FIG, bands, length(unique(r.seed_index for r in frows)))
+    get(ENV,"PLOT","1") == "1" && plot_bands(FIG, bands, length(unique(r.seed_index for r in frows)))
   end
 end
 
-main()
+abspath(PROGRAM_FILE) == (@__FILE__) && main()

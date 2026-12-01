@@ -123,7 +123,13 @@ terminal_fn(s) = s.a >= A_CRIT
 
 # Stop integration exactly at rupture (rnd/14 F1b), also prevents Paris-law
 # finite-time blow-up from producing Inf within a long block.
-const RUPTURE_CB = ContinuousCallback((u, t, integ) -> u[1] - A_CRIT, terminate!)
+function rupture!(integ)
+  # The event solver may locate the crossing just below A_CRIT. Carry the
+  # absorbing state into reward, terminal checks, and particle propagation.
+  set_state!(integ, 1, A_CRIT)
+  terminate!(integ)
+end
+const RUPTURE_CB = ContinuousCallback((u, t, integ) -> u[1] - A_CRIT, rupture!)
 
 # Per-component prior over the hidden material rate C.
 const INITIAL_STATE = ImplicitDistribution() do rng

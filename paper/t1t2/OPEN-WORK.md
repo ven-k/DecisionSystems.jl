@@ -1,5 +1,78 @@
 # T1/T2 open work — plans for parallel implementation
 
+## Superseding correction — 2026-11-19
+
+The original experiments and decision rules below are historical evidence from
+baseline `b84f80a328cb2aea6d3905f492517ffde87dccb2`; they are now committed.
+Their earlier interpretations are superseded by [CLAIMS-FIX-PLAN.md](CLAIMS-FIX-PLAN.md).
+Corrected results are recorded separately in [corrected-v1](corrected-v1/).
+
+**Corrected crack results (2026-11-19):** the complete 3,200-episode rerun
+resolves planner − CE-mean at +15.70 [14.57, 16.83] (Holm p = 4.24e-69)
+and planner − nominal-leaf-count OLF-cm at +1.01 [0.59, 1.44]
+(Holm p = 4.97e-6). This supports anticipating inspection outcomes within
+this lookahead/leaf approximation. The separate safety contrast against the
+tuned periodic incumbent is +3.50 percentage points [1.25, 6.00], with more
+observed ruptures. Known-C agrees with both state-oracle replicates in all
+400 comparisons. Nine depleted updates were recovered; none remain unresolved.
+These reuse development seeds. See [the corrected crack scorecard](corrected-v1/crack/SCORECARD.md).
+
+**Corrected warehouse results (2026-11-19):** all 6,200 declared belief-policy
+episodes completed. Exploratory planner − CE-mean is +4.08 [2.41, 5.75],
+planner − CE-MAP +3.74 [2.03, 5.45], and planner − nominal-leaf-count OLF-cm
+−0.11 [−0.74, 0.53]. Thus the observation-branching return benefit remains
+unresolved at depth 2 with fully observed leaves. Planner minus POMCPOW is
++0.50 [−0.65, 1.65], also unresolved. Against the in-sample-tuned incumbent,
+return is +1.45 [0.81, 2.09] with more observed collisions: 13/600 versus
+0/200 across 200 unique seeds; the seed-clustered risk difference is
++2.17 pp [1.00, 3.50]. The bootstrap cannot bound the unseen risk of the
+zero-event incumbent; its per-run exact rate interval is retained.
+
+Last-step posterior SD median is 3.26 kg, absolute-error median 1.67 kg;
+154/200 errors are within 3 kg and 191/200 within 5 kg, without a direct
+payload sensor. These are separate measures, not calibrated credible coverage.
+Three depleted updates were recovered, with zero unresolved failures. Recovery
+ESS can approach one and remains a stated approximation limit. Root parameter
+substitutions do not establish physical information value or equivalence.
+See the [complete corrected scorecard](corrected-v1/SCORECARD.md) and its raw
+results, source/environment hashes, and archived incomplete attempts.
+
+
+
+| Claim | Current interpretation of the historical implementation |
+|---|---|
+| H1 | Positive CE gaps were measured separately: warehouse +3.91 [+2.27, +5.56], crack +8.64 [+7.05, +10.24]. A signed replicate difference is not a noise magnitude; the “10× noise floor” argument is withdrawn. |
+| H2 | The gap persists with both mean and KDE-mode point estimates; this does not establish that multimodality plays no role. |
+| H3 warehouse | No resolved return benefit from observation branching at depth 2 with fully observed leaf rollouts: −0.11 [−0.74, +0.52]. Actions affect visibility through ego position. Longer horizons were not tested. |
+| H3 crack | The historical planner outperformed the implemented OLF baseline by +1.26 [+0.93, +1.58]; this historical contrast alone does not identify inspection information value; see the corrected tests above. |
+| H4 | The root payload substitution did not yield a resolved return difference (+0.71 [−0.15, +1.58]). The +0.78 [+0.15, +1.40] spread contrast is exploratory. These substitutions retain state marginals and weights; they are not parameter-conditioned posteriors. |
+| H4 mover | Planner − mover-collapse is +3.37 [+1.80, +4.95]; the residual mover-collapse − CE is +0.54 [−0.23, +1.31]. The collapse changes position, speed, controller state, and speed command. Overlapping intervals do not establish equal effects or an additive causal decomposition. |
+| H5 | Report posterior SD, absolute estimation error, and empirical coverage separately. The sensing setup has no direct payload sensor. SD is not an accuracy guarantee or a calibrated credible interval. |
+| H6 | Higher mean return under the specified reward, with more observed failures than the tuned incumbent. Safety is a separate comparison; incumbents were tuned in-sample. |
+| H7 | No resolved return difference from POMCPOW at the tested configurations. The +0.50 [−0.65, +1.65] contrast is planner minus POMCPOW. |
+| H8 | Positive CE gaps were measured in each domain separately. Their magnitudes cannot rank failure severity across different rewards, discounts, and horizons. |
+
+Warehouse reward includes **+4 on reaching the goal**, in addition to +1/metre,
+−0.25/block, and −60/collision. Input-substitution behavior does not establish
+that state information matters while parameter information does not. Failure
+to reject zero is not equivalence; no equivalence tolerance was predeclared.
+
+The original warehouse `mover-mean − ce-mean` and crack `prior-c − prior-c-r2`
+comparisons disagree between t and percentile-bootstrap intervals about excluding
+zero; retain both methods. Pooled Fisher tests on repeated components are
+withdrawn. Corrected safety analysis averages binary outcomes within seed and
+bootstraps whole seeds (20,000 resamples, analysis RNG seed 1), with per-replicate
+exact McNemar summaries. All-zero bootstrap samples provide no useful upper
+risk bound. The historical “388 per arm” was an unpaired normal approximation,
+not a power guarantee for the paired repeated-run design.
+
+For corrected crack results, the primary family is `planner − ce-mean` and
+`planner − planner-olf-cm`: positive mean **and Holm-adjusted two-sided p < 0.05**
+are required. Other contrasts are exploratory. `G = P + C` is arithmetic between
+these policies, not a unique decomposition of optimal control value.
+
+## Historical record (superseded interpretations)
+
 2026-11-18. Supersedes the "next steps" in [HANDOFF.md](HANDOFF.md) §8. Current
 measured state: [RESULTS.md](RESULTS.md) (warehouse, n = 200, two policy
 replicates) and [crack/RESULTS.md](crack/RESULTS.md) (crack inspection, n = 200,
@@ -7,7 +80,7 @@ two replicates). The headline (belief planning beats certainty equivalence, CE)
 is settled in both domains. What is open is the **mechanism**: which part of
 the belief carries the gain, and how much of it is probing versus caution.
 
-**Outcome, 2026-11-19** (tracks W and K ran on demeter2; the decision rules
+**Historical outcome, 2026-11-19 (superseded above)** (tracks W and K ran on demeter2; the decision rules
 below were applied as written, with "≈" read as "CI includes 0"):
 
 | track | rule row hit | numbers (averaged, 95% t-CI) |

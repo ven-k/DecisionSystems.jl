@@ -1,0 +1,128 @@
+{
+  "baseline": "b84f80a328cb2aea6d3905f492517ffde87dccb2",
+  "corrected_code_revision": "uncommitted working-tree snapshot; source-at-launch contains exact files",
+  "source_sha256": {
+    "WareHouse/warehouse_robots/analyze.jl": "70c935b87384bcd8dfe93f9d2b26184282f0871be5df4ba66a6982d3406b63a9",
+    "WareHouse/warehouse_robots/animate.jl": "a47f751f7f429054b0c59ef5b51f9e31ea8aa0efff851cefa0eea2371d2acdeb",
+    "WareHouse/warehouse_robots/audit_survival.jl": "f5ca884f37966d11b409bc7d38502404150ea74e0a9548931dc53dc88932836a",
+    "WareHouse/warehouse_robots/correction_suite.jl": "30b3712ec794a999443b29288a77d2ada50bda1066d38d82a59f2ba019044059",
+    "WareHouse/warehouse_robots/diagnostics.jl": "507b0301f126d21778b6fa3d22aa6ac6842b6b7b9c31b130e78b745f0bd08cf0",
+    "WareHouse/warehouse_robots/drift_probe.jl": "acc273e791b399d6cc941eca17d915e90675fab218a7db41e25be91498bbc20a",
+    "WareHouse/warehouse_robots/env/Manifest.toml": "a54c8df76172257b603027f9a62df83bf7e2af3c24f6e7cea9ff97757c565e7c",
+    "WareHouse/warehouse_robots/env/Project.toml": "9adc4bfffb700b09d6f2ef08c0287ae2e09579112d8e797210e188b943b9d09d",
+    "WareHouse/warehouse_robots/env-pomcpow/Manifest.toml": "68de558bbc8c603a46147c58f6a937dd5236a52249897cdc00ab13e70fac74f4",
+    "WareHouse/warehouse_robots/env-pomcpow/Project.toml": "418d70d580f0da96ffd0054f642fdce773111cc5b2520b42b2d952ef022a19ab",
+    "WareHouse/warehouse_robots/filter.jl": "f35c539268efe64f2d4d472230da411c10f3d9a5ed53a66f07a1874d4bfbce71",
+    "WareHouse/warehouse_robots/model.jl": "7f170e9cb0f3e925171206f471a9a6214dd6bfbc8c5b97a9c91532ee19e5fe82",
+    "WareHouse/warehouse_robots/policies.jl": "bae2b38cdc0de816896503a1552708c2fe8641a5d6a277bb50ffeaee5290f9af",
+    "WareHouse/warehouse_robots/pomcpow.jl": "cf525f37c002c819500671972832c56eb6cba4f0e2385c8f870ee92295e778fa",
+    "WareHouse/warehouse_robots/run.jl": "bb0119d3b414f6576100948018d5c5450577d19267eecde66a7b65245dc52eda",
+    "WareHouse/warehouse_robots/validate_survival.jl": "bd55edc631ad1263174ee2556847adae932ae628d6478479c14869bde8f4ffe1",
+    "paper/t1t2/run_warehouse_corrections.py": "482587d1fde4243e85959c57416844cca8267981cd33f79789aa255c96b81b31",
+    "paper/t1t2/seed_statistics.jl": "eca5af919b7b9bdba38ffd1a615bfff5d3a1da931ce8ed48a20c6a1baf2f2438"
+  },
+  "source_digest": "20fbd2820892ea7562b19fb13394065f7f9872e3c3d9b6a02fff38683a409dbf",
+  "julia": "1.12.6",
+  "labels": [
+    "ce-map",
+    "ce-map-r2",
+    "ce-mean",
+    "ce-mean-r2",
+    "ce-mean-r3",
+    "mover-mean",
+    "mover-mean-r2",
+    "mover-mean-r3",
+    "payload-narrow",
+    "payload-narrow-r2",
+    "payload-narrow-r3",
+    "payload-oracle",
+    "payload-oracle-r2",
+    "payload-oracle-r3",
+    "payload-prior",
+    "payload-prior-r2",
+    "payload-prior-r3",
+    "payload-recentred",
+    "payload-recentred-r2",
+    "payload-recentred-r3",
+    "planner",
+    "planner-olf",
+    "planner-olf-cm",
+    "planner-olf-cm-r2",
+    "planner-olf-cm-r3",
+    "planner-olf-r2",
+    "planner-olf-r3",
+    "planner-r2",
+    "planner-r3",
+    "pomcpow",
+    "pomcpow-h"
+  ],
+  "salts": {
+    "": "0",
+    "-r2": "11400714819323198485",
+    "-r3": "13787848793156543929"
+  },
+  "seed_indices": [
+    1,
+    200
+  ],
+  "episodes": 6200,
+  "reused_inputs": {
+    "paper/t1t2/runs/episodes_run-fast_1-200.csv": "68bbec699509ef82613744a26c4f159d49b0484742d272c647abd8c329b53b83",
+    "paper/t1t2/runs/episodes_slow-zone_1-200.csv": "48881453834db4c871590e108de1db557e011e7dd079937bc00dca1795ca3a04",
+    "paper/t1t2/runs/slowzone_grid_1-200.csv": "85d7bfdc8b76821d3df867b91deb40a496ad67237caa534567dc72a683e7761a"
+  },
+  "reuse_check": "model and baseline policy definitions unchanged; terminal update skip does not alter actions/outcomes",
+  "analysis": "exploratory; whole-seed bootstrap 20000, Xoshiro(1), replicate-averaged outcomes; no pooled Fisher/McNemar",
+  "parameters": "unchanged historical search budgets: 60 particles, depth 2, n_obs 6, n_leaf 24 (OLF-cm 144), roll_h 20; original POMCPOW configurations",
+  "status": "incomplete",
+  "started_unix": 1795076374.860203,
+  "resumptions": [
+    {
+      "time": "20261119T083959Z",
+      "reason": "worker session ended with SIGTERM (exit 143), cause unknown",
+      "reused_complete_chunks": [
+        "ce-map_1-50",
+        "ce-map-r2_1-50",
+        "ce-mean_1-50",
+        "ce-mean-r2_1-50",
+        "ce-mean-r3_1-50",
+        "mover-mean_1-50",
+        "mover-mean-r2_1-50",
+        "mover-mean-r3_1-50",
+        "payload-narrow_1-50",
+        "payload-narrow-r2_1-50",
+        "payload-narrow-r3_1-50",
+        "payload-oracle_1-50",
+        "planner-olf_1-50"
+      ],
+      "archived_incomplete_chunks": [
+        "payload-oracle-r2_1-50",
+        "payload-oracle-r3_1-50",
+        "payload-prior_1-50",
+        "payload-prior-r2_1-50",
+        "payload-prior-r3_1-50",
+        "payload-recentred_1-50",
+        "payload-recentred-r2_1-50",
+        "payload-recentred-r3_1-50",
+        "planner_1-50",
+        "planner-olf-cm_1-50",
+        "planner-olf-cm-r2_1-50",
+        "planner-olf-cm-r3_1-50"
+      ],
+      "archive": "interrupted-20261119T083959Z",
+      "launcher_sha256": "0b3400dcbaca719f28d641e6210170de33f77aa3e733a448dfad0be0e451373e"
+    }
+  ],
+  "progress_complete_chunks": 16,
+  "last_update_unix": 1795078177.527922,
+  "stopped_for_recovery": {
+    "time_unix": 1795078429.853587,
+    "reason": "observed unsupported survival in payload-prior-r3 seed 30 block 21; stopped before further full-suite work to validate recovery",
+    "attempted_episodes_with_status": 1213,
+    "counts": {
+      "complete": 1212,
+      "support_failure": 1
+    },
+    "planned_episodes": 6200
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "policy": "payload-recentred",
+  "label": "payload-recentred-r2",
+  "salt": "11400714819323198485",
+  "first": 1,
+  "last": 50,
+  "environment": "WareHouse/warehouse_robots/env",
+  "project_sha256": "9adc4bfffb700b09d6f2ef08c0287ae2e09579112d8e797210e188b943b9d09d",
+  "manifest_sha256": "a54c8df76172257b603027f9a62df83bf7e2af3c24f6e7cea9ff97757c565e7c",
+  "started_unix": 1795078554.0468361,
+  "elapsed_s": 637.1355926990509,
+  "exit_code": 0
+}

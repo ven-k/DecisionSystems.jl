@@ -1,0 +1,6 @@
+planner: 400 runs, 15.9272 return, 34 ruptures, 4.878 inspections, 5.558 repairs
+history: 400 runs, 17.1832 return, 11 ruptures, 4.020 inspections, 5.518 repairs
+periodic: 200 runs, 15.9768 return, 6 ruptures, 23.820 inspections, 5.655 repairs
+planner minus periodic: return -0.0496 [-0.7769, 0.6776], risk pp 5.500 [2.500, 8.750]
+history minus planner: return 1.2560 [0.6443, 1.8677], risk pp -5.750 [-8.500, -3.250]
+history minus periodic: return 1.2064 [0.4955, 1.9172], risk pp -0.250 [-3.250, 2.500]

@@ -1,0 +1,10 @@
+{
+  "policy": "planner",
+  "label": "planner-r2",
+  "salt": "11400714819323198485",
+  "first": 301,
+  "last": 350,
+  "started_unix": 1795592414.5226507,
+  "exit_code": 0,
+  "elapsed_s": 373.81213784217834
+}

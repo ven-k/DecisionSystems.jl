@@ -1,0 +1,10 @@
+{
+  "policy": "known-c",
+  "label": "known-c",
+  "salt": "0",
+  "first": 351,
+  "last": 400,
+  "started_unix": 1795592786.1585772,
+  "exit_code": 0,
+  "elapsed_s": 284.7801308631897
+}

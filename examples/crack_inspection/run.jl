@@ -34,7 +34,7 @@ policy_seed(seed) = Xoshiro(seed ⊻ 0x5deece66d ⊻ POLICY_SALT)
 
 action_char(a) = a === :run ? 'r' : a === :inspect ? 'i' : 'p'
 
-function run_episode(pomdp, policy, seed; max_blocks=MAXBLOCK)
+function run_episode(pomdp, policy, seed; max_blocks=MAXBLOCK, trace=nothing)
   rng  = Xoshiro(seed)
   prng = policy_seed(seed)
   reset!(policy, pomdp, prng)
@@ -45,6 +45,9 @@ function run_episode(pomdp, policy, seed; max_blocks=MAXBLOCK)
   n_ins = 0; n_rep = 0; ruptured = false; blocks = 0
   acts = Char[]
   for _ in 1:max_blocks
+    bp = planner_of(policy)
+    mass = bp === nothing ? 0.0 : terminal_mass(bp.belief, pomdp)
+    @assert mass == 0 "terminal mass at a live decision root"
     see_state!(policy, s)                  # no-op except :oracle_state; draws nothing
     a = decide(policy, pomdp, prng)
     sp = rand(rng, transition(pomdp, s, a))
@@ -54,8 +57,24 @@ function run_episode(pomdp, policy, seed; max_blocks=MAXBLOCK)
     a === :repair  && (n_rep += 1)
     blocks += 1
     push!(acts, action_char(a))
-    observe!(policy, pomdp, a, o, prng)
-    if isterminal(pomdp, sp); ruptured = true; break; end
+    continuing = !isterminal(pomdp, sp)
+    row = (block=blocks, action=String(a), root_terminal_mass=mass, continuing=continuing,
+           rollout_starts=bp === nothing ? 0 : bp.rollout_starts,
+           transition_evaluations=bp === nothing ? 0 : bp.transition_evaluations,
+           decision_s=bp === nothing ? 0.0 : bp.decision_s,
+           removed_terminal_mass=0.0, surviving_count=0, ess=NaN, resampled=false,
+           terminal_mass=0.0, support_failure=false, partial_return=total)
+    st = try
+      observe!(policy, pomdp, a, o, prng, continuing)
+    catch ex
+      if ex isa FilterSupportFailure
+        trace !== nothing && push!(trace, merge(row, (support_failure=true,
+          surviving_count=ex.surviving_count, removed_terminal_mass=ex.removed_terminal_mass)))
+      end
+      rethrow()
+    end
+    trace !== nothing && push!(trace, st isa NamedTuple ? merge(row, st) : row)
+    if !continuing; ruptured = true; break; end
     s = sp
   end
   return (ret = total, ruptured = ruptured, n_inspect = n_ins, n_repair = n_rep, blocks = blocks,
@@ -134,7 +153,15 @@ const POLICY_MAKERS = Dict(
   "oracle-c"       => () -> BeliefPlanner(view = :oracle_c),
   "oracle-state"   => () -> BeliefPlanner(view = :oracle_state),
   "planner-olf"    => () -> BeliefPlanner(branch_obs = false),
+  "planner-olf-cm" => () -> BeliefPlanner(branch_obs=false, n_leaf=72),
+  "known-c" => () -> KnownC(),
   "ce-map"         => () -> BeliefPlanner(view = :ce_map),
+  # CE with a safety margin (paper/t1t2/ce-margin-v1/PLAN.md): grid for tuning on seeds 1-200.
+  "ce-q50"         => () -> BeliefPlanner(view = :ce_quantile, q = 0.50),
+  "ce-q75"         => () -> BeliefPlanner(view = :ce_quantile, q = 0.75),
+  "ce-q90"         => () -> BeliefPlanner(view = :ce_quantile, q = 0.90),
+  "ce-q95"         => () -> BeliefPlanner(view = :ce_quantile, q = 0.95),
+  "ce-q100"        => () -> BeliefPlanner(view = :ce_quantile, q = 1.00),
 )
 
 const EPISODE_HEADER = "policy,seed_index,seed,ret,ruptured,n_inspect,n_repair,blocks,C_true,wall_s,actions"

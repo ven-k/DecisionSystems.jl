@@ -1,0 +1,39 @@
+{
+  "baseline": "b84f80a328cb2aea6d3905f492517ffde87dccb2",
+  "host": "demeter2",
+  "julia": "julia version 1.12.6",
+  "plan_sha256": "c479a0a1c937f4525d983de35188dd0ca097f044de6d752fb6b6ed42d3348488",
+  "source_sha256": {
+    "WareHouse/warehouse_robots/analyze.jl": "504ac9d7b944fdef0ef7d81a70a9b33d811fda21c5d04a94208f480e20e521b1",
+    "WareHouse/warehouse_robots/animate.jl": "a47f751f7f429054b0c59ef5b51f9e31ea8aa0efff851cefa0eea2371d2acdeb",
+    "WareHouse/warehouse_robots/audit_survival.jl": "f5ca884f37966d11b409bc7d38502404150ea74e0a9548931dc53dc88932836a",
+    "WareHouse/warehouse_robots/correction_suite.jl": "30b3712ec794a999443b29288a77d2ada50bda1066d38d82a59f2ba019044059",
+    "WareHouse/warehouse_robots/diagnostics.jl": "507b0301f126d21778b6fa3d22aa6ac6842b6b7b9c31b130e78b745f0bd08cf0",
+    "WareHouse/warehouse_robots/drift_probe.jl": "acc273e791b399d6cc941eca17d915e90675fab218a7db41e25be91498bbc20a",
+    "WareHouse/warehouse_robots/env/Manifest.toml": "a54c8df76172257b603027f9a62df83bf7e2af3c24f6e7cea9ff97757c565e7c",
+    "WareHouse/warehouse_robots/env/Project.toml": "9adc4bfffb700b09d6f2ef08c0287ae2e09579112d8e797210e188b943b9d09d",
+    "WareHouse/warehouse_robots/filter.jl": "f35c539268efe64f2d4d472230da411c10f3d9a5ed53a66f07a1874d4bfbce71",
+    "WareHouse/warehouse_robots/model.jl": "7f170e9cb0f3e925171206f471a9a6214dd6bfbc8c5b97a9c91532ee19e5fe82",
+    "WareHouse/warehouse_robots/policies.jl": "18eab351dbdfb13c69e993b00e3f8a4cb603efca78129ccc0a058648bb8df7ac",
+    "WareHouse/warehouse_robots/pomcpow.jl": "cf525f37c002c819500671972832c56eb6cba4f0e2385c8f870ee92295e778fa",
+    "WareHouse/warehouse_robots/recovery.jl": "409feb5dbc12bcddd0c19c38418ff06694e95a94faba688c7230b0fdc2888a99",
+    "WareHouse/warehouse_robots/recovery_suite.jl": "0ea2147680c0fe43d05629c1e3749e630400333b7b2097be5f98c30ed5396121",
+    "WareHouse/warehouse_robots/run.jl": "863dd3b57a5602c716785fa2551cc1ac59bb84b82ca68bef45cdf6a39d2b5fe7",
+    "WareHouse/warehouse_robots/validate_recovery.jl": "0e7bee1c60c7c1bed165a53d9d1b21ad7b91e8961f23c16cf13fcd0ddb873bc4",
+    "WareHouse/warehouse_robots/validate_sensor_leaves.jl": "1a8193131b3a2b827a1ad39e48bd671c779251f936552a06413de9b909a12996",
+    "WareHouse/warehouse_robots/validate_survival.jl": "bd55edc631ad1263174ee2556847adae932ae628d6478479c14869bde8f4ffe1",
+    "paper/t1t2/hostguard.py": "a1991682f66147acb59ca8df480b5d49fd63f8c98a60677ca75b972e18a53dd1",
+    "paper/t1t2/probing-v1/PLAN.md": "c479a0a1c937f4525d983de35188dd0ca097f044de6d752fb6b6ed42d3348488",
+    "paper/t1t2/probing-v1/analyze_probing.jl": "4a90dd3260757131aedeee41788aefdbc07f1333d02c6038b6afdc2b06df0f0e",
+    "paper/t1t2/run_d5b_s9.py": "feb2a0b269bfbba34dcb770e19c2ac40b33444803834d709e37d3036e4f3e051",
+    "paper/t1t2/seed_statistics.jl": "22ba54530c96f801b5f8028c3c087d9ec4fbe807249fb7ce936561e6c70ae8dc"
+  },
+  "guard": {
+    "core_cap": 48,
+    "min_mem_available_gb": 50.0,
+    "nice": 19
+  },
+  "declared_jobs": 144,
+  "started_unix": 1795636448.5863578,
+  "status": "running"
+}

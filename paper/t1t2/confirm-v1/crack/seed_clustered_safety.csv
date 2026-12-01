@@ -1,0 +1,14 @@
+a,b,n_seeds,runs_a,runs_b,risk_difference_pp,lo_pp,hi_pp,boundary
+planner,planner-olf-cm,200,2,2,1.5,-1.25,4.25,
+planner-olf-cm,ce-mean,200,2,2,-92.0,-95.0,-88.5,
+planner,ce-mean,200,2,2,-90.5,-93.75,-87.0,
+planner,planner-olf,200,2,2,1.25,-2.0,4.25,
+planner-olf,ce-mean,200,2,2,-91.75,-95.0,-88.0,
+planner,ce-map,200,2,2,-89.75,-93.25,-86.0,
+oracle-state,planner,200,2,2,-6.5,-9.25,-4.0,A has zero events; bootstrap cannot bound its unseen risk
+oracle-c,planner,200,2,2,-0.5,-3.25,2.0,
+planner,prior-c,200,2,2,-2.5,-5.5,0.5,
+oracle-c,prior-c,200,2,2,-3.0,-5.5,-0.5,
+planner,periodic,200,2,1,5.5,2.75,8.5,
+ce-mean,periodic,200,2,1,96.0,93.5,98.25,
+planner,always-inspect,200,2,1,6.5,4.0,9.25,B has zero events; bootstrap cannot bound its unseen risk

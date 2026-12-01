@@ -1,0 +1,10 @@
+{
+  "policy": "always-inspect",
+  "label": "always-inspect",
+  "salt": "0",
+  "first": 201,
+  "last": 250,
+  "started_unix": 1795593098.9291055,
+  "exit_code": 0,
+  "elapsed_s": 11.46501612663269
+}

@@ -1,0 +1,10 @@
+{
+  "policy": "prior-c",
+  "label": "prior-c-r2",
+  "salt": "11400714819323198485",
+  "first": 301,
+  "last": 350,
+  "started_unix": 1795592414.5321825,
+  "exit_code": 0,
+  "elapsed_s": 346.8857674598694
+}

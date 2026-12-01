@@ -1,0 +1,33 @@
+{
+  "generated_unix": 1795877915.8904796,
+  "julia": "julia version 1.12.6",
+  "exit_code": 0,
+  "frozen_analyzer_sha256": "e5a7aff77e816028d181b71343420aaf0dac92b6385312951bb901c03e219b87",
+  "final_analyzer_sha256": "d926ce9c2512dd33aff23f296944338104711e3cd801e11466ce600787ffec38",
+  "analyzer_changes": "Presentation only. The identical-arm analysis check revealed swapped headings for the collision and goal counts. The report also explains why zero observed collisions cannot bound the known arm’s absolute risk in this bootstrap. All numeric calculations, inputs and intervals are as frozen.",
+  "analyzer_diff": "--- frozen/analyze.jl\n+++ analyze.jl\n@@ -96,10 +96,13 @@\n     rets[2] <= 0 <= rets[3] && print(io, \"The return interval includes zero, leaving the sign unresolved at this budget. \")\n     risk[2] <= 0 <= risk[3] && print(io, \"The collision interval includes zero, leaving the direction of the risk change unresolved. \")\n     println(io, \"\\n\\nThe comparison is known payload minus ordinary planner with the same depth-2 search and full-belief root. The approximate planner’s achieved returns give an empirical comparison for this configuration. Both intervals use the 200 within-seed averages of the three paired differences. The return interval has 199 degrees of freedom. The collision interval resamples 200 whole seeds with replacement 20,000 times, using Julia Xoshiro(1).\\n\")\n-    println(io, \"| Replicate | Arm | Complete | Goals | Collisions | Live roots | Updates | Recovery events | Episodes recovered |\")\n+    println(io, \"| Replicate | Arm | Complete | Collisions | Goals | Live roots | Updates | Recovery events | Episodes recovered |\")\n     println(io, \"|---|---|---:|---:|---:|---:|---:|---:|---:|\")\n     for (j, r) in enumerate(repinfo)\n       println(io, \"| \", cld(j, 2), \" | \", join(values(r), \" | \"), \" |\")\n+    end\n+    if all(r -> r.collisions == 0, known)\n+      println(io, \"\\nThe known-payload arm observed zero collisions. Its collision count therefore stays zero in every bootstrap sample. The interval describes the paired difference on these seeds and cannot give an upper bound on this arm’s unseen collision risk.\")\n     end\n     println(io, \"\\nEach arm completed all 600 unique seed–salt combinations. All matched pairs shared environment seed, initial payload, mover position and mover speed command at the stored precision. No numerical errors or unrecovered filter failures occurred.\\n\")\n     @printf(io, \"The known-payload arm checked exact particle-level equality to the supplied mass at every live root, prediction and completed update, including any replay recovery. Weighted posterior SD was at most %.3g kg across %d logged updates (floating-point summation). All %d known-payload and %d ordinary planner live roots had zero terminal mass. Every recorded update also had zero terminal mass and zero revived trajectories.\\n\\n\", maxsd, sum(r.updates for r in known), sum(r.decisions for r in known), sum(r.decisions for r in planner))\n",
+  "paired_records": 600,
+  "distinct_seed_clusters": 200,
+  "replicates": 3,
+  "bootstrap_resamples": 20000,
+  "bootstrap_rng": "Julia Xoshiro(1)",
+  "checks": {
+    "all_simulation_and_initial_archive_hashes_match": true,
+    "all_frozen_sources_verified": true,
+    "identical_arm_fixture": "All 600 historical outcomes duplicated for both fixture arms produced zero point estimates and zero interval endpoints. The fixture was outside the experiment output directory.",
+    "independent_numeric_check": [
+      "Independent numerical Student t / raw pair check: 1.04111871283 0.4286409688823202 1.6535964567776795",
+      "Exact empirical bootstrap quantiles vs Xoshiro sampled: -3.5 -1.0 {'measure': 'collision_pp', 'mean': '-2.166666666666666', 'lo': '-3.4999999999999996', 'hi': '-0.9999999999999997'}",
+      "Seed collision count differences across the three salts: [(-2, 1), (-1, 11), (0, 188)]",
+      "Mean achieved returns (known / planner) 9.790050945785 8.748932232955"
+    ]
+  },
+  "output_sha256": {
+    "RESULTS.md": "65285e6f6a5c0786392a58d4c8fdf1d22764c663727f97e17c1d4a291bfde60a",
+    "analysis.log": "65285e6f6a5c0786392a58d4c8fdf1d22764c663727f97e17c1d4a291bfde60a",
+    "estimates.csv": "c0a584034cd96c8a19dc4f2165e811ce7df608dd0eb9fca7891af7c78e835789",
+    "replicate_counts.csv": "c26877e34c81ea4bb49dfb326f11f1a743b220201daddf7980fea52bfe12c0e6",
+    "paired_episodes.csv": "74b5533077ca470546503e04c850b299a84e872fcde14968438a2c62cb2ddc89",
+    "paired_seeds.csv": "b6b799b70b4279202ec459cb7fe61c091772b7b545c86a3510ea5af1eabfb64c"
+  }
+}

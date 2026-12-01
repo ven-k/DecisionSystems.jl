@@ -50,7 +50,7 @@ function dump_episode(pomdp, seed)
             (blk - 1) * DT, s.se, s.ve, s.sm[k],
             visible(s.se, s.sm[k], k) ? "yes" : "no",
             mean_sm(policy.belief, k), qs[1], qs[2], qs[3], a)
-    observe!(policy, pomdp, a, o, prng)
+    observe!(policy, pomdp, a, o, prng, !isterminal(pomdp,sp))
     if isterminal(pomdp, sp)
       println(collided(sp) ? ">>> COLLISION" : ">>> goal")
       return

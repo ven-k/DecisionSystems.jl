@@ -1,0 +1,10 @@
+{
+  "policy": "periodic",
+  "label": "periodic",
+  "salt": "0",
+  "first": 301,
+  "last": 350,
+  "started_unix": 1795593540.0208344,
+  "exit_code": 0,
+  "elapsed_s": 11.409875392913818
+}

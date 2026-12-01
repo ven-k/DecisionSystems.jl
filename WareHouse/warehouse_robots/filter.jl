@@ -21,15 +21,26 @@ end
 init_belief(pomdp, n::Int, rng) =
   Belief([rand(rng, initialstate(pomdp)) for _ in 1:n], fill(1 / n, n))
 
+# INITIAL_STATE draws movers independently of payload. Fixing the mass of
+# each independent prior draw therefore samples the exact conditional prior.
+function condition_prior_on_payload!(particles, mp)
+  for i in eachindex(particles)
+    particles[i] = merge(particles[i], (mp = mp,))
+  end
+  return particles
+end
+
 # Roughening (predict-step jitter on hidden constants only — the ego odometry
 # channels must stay coherent across particles).
 const MP_ROUGHEN = 1.2      # additive on payload [kg]
 const VC_ROUGHEN = 0.02     # multiplicative on the mover speed command
 const SM_ROUGHEN = 0.03     # additive on mover position [m]
 
-function roughen(sp::Particle, rng)::Particle
+function roughen(sp::Particle, rng, known_mp=nothing)::Particle
+  # Consume the same jitter draw in both arms so the mover draws stay aligned.
+  jittered_mp = clamp(sp.mp + MP_ROUGHEN * randn(rng), 0.0, 120.0)
   (se = sp.se, ve = sp.ve, xe = sp.xe,
-   mp = clamp(sp.mp + MP_ROUGHEN * randn(rng), 0.0, 120.0),
+   mp = something(known_mp, jittered_mp),
    sm = ntuple(k -> sp.sm[k] + SM_ROUGHEN * randn(rng), K_MOVERS),
    vm = sp.vm,
    xm = sp.xm,
@@ -83,11 +94,12 @@ const REJUV_VC   = 0.15   # widened multiplicative jitter on vc for redrawn part
 
 # Redraws are per mover: a reading that refutes the belief about lane 2 says
 # nothing about lane 1, so each channel is gated independently.
-function rejuvenate!(b::Belief, o, rng)
+function rejuvenate!(b::Belief, o, rng; pomdp=nothing)
   all(==(NO_OBS), o.sm) && return 0
   n = 0
   @inbounds for i in eachindex(b.particles)
     p = b.particles[i]
+    b.weights[i] > 0 || continue
     stale = ntuple(k -> o.sm[k] != NO_OBS &&
                         abs(p.sm[k] - o.sm[k]) > REJUV_GATE * SIG_SM, K_MOVERS)
     any(stale) || continue
@@ -102,39 +114,74 @@ function rejuvenate!(b::Belief, o, rng)
                         stale[k] ? clamp(p.vc[k] * exp(REJUV_VC * randn(rng)), 0.3, 1.5) :
                                    p.vc[k]
                       end)
-    n += 1
+    if pomdp !== nothing && isterminal(pomdp,b.particles[i])
+      b.particles[i] = p
+    else
+      n += 1
+    end
   end
   return n
 end
 
-# One filter step: predict through the action, roughen hidden constants,
-# rejuvenate particles that a visible reading refutes, reweight by observation
-# likelihood, resample on ESS collapse. Returns what happened inside the step
-# (number of rejuvenated particles, whether it resampled, the pre-resample ESS,
-# whether the likelihood underflowed) for the posterior-σ export; the RNG draws
-# are unchanged by the bookkeeping.
-function update!(b::Belief, pomdp, a, o, rng)
-  sps = propagate_particles(pomdp, b.particles, a)
-  @inbounds for i in eachindex(b.particles)
-    b.particles[i] = roughen(sps[i], rng)
+struct FilterSupportFailure <: Exception
+  surviving_count::Int
+  removed_terminal_mass::Float64
+end
+Base.showerror(io::IO,e::FilterSupportFailure)=print(io,"observed survival has no particle support (survivors=",e.surviving_count,", removed_terminal_mass=",e.removed_terminal_mass,")")
+terminal_mass(b::Belief,pomdp)=sum(w for (p,w) in zip(b.particles,b.weights) if isterminal(pomdp,p);init=0.0)
+
+function observation_loglikelihood(sp,o)
+  d=observe_fn(sp)
+  lognormal(x,mu,sigma)=-.5*((x-mu)/sigma)^2-log(sigma)-.5log(2pi)
+  w=lognormal(o.se,d.se,SIG_SE)+lognormal(o.ve,d.ve,SIG_VE)
+  for k in 1:K_MOVERS
+    w+= o.sm[k]==NO_OBS ? (d.vis[k] ? log1p(-P_DETECT) : 0.) :
+      (d.vis[k] ? log(P_DETECT)+lognormal(o.sm[k],d.sm[k],SIG_SM) : log(FP_DENS))
   end
-  n_rejuv = rejuvenate!(b, o, rng)
-  @inbounds for i in eachindex(b.particles)
-    b.weights[i] *= pdf(observe_fn(b.particles[i]), o)
-  end
-  w = sum(b.weights)
-  resampled = false; ess = NaN; underflow = false
-  if w <= 0 || !isfinite(w)              # likelihood underflow: reset to uniform
-    fill!(b.weights, 1 / length(b.weights))
-    underflow = true
-  else
-    b.weights ./= w
-    ess = 1 / sum(abs2, b.weights)
-    if ess < length(b.particles) / 2
-      resample!(b, rng); resampled = true
+  w
+end
+
+# A trajectory that terminated during prediction remains excluded through both
+# proposal stages. A proposal from a surviving trajectory is rejected if it
+# creates a terminal state. Neither operation can revive a terminated path.
+function update!(b::Belief, pomdp, a, o, rng; continuing::Bool, known_mp=nothing)
+  continuing || return nothing
+  @assert terminal_mass(b,pomdp)==0 "terminal trajectory at a live root"
+  sps=propagate_particles(pomdp,b.particles,a)
+  isnothing(known_mp) || @assert all(p -> p.mp == known_mp, sps)
+  return condition_predictions!(b,pomdp,sps,o,rng; known_mp=known_mp)
+end
+
+function condition_predictions!(b::Belief,pomdp,sps,o,rng; known_mp=nothing)
+  predicted_terminal=isterminal.(Ref(pomdp),sps)
+  removed=sum(w for (w,t) in zip(b.weights,predicted_terminal) if t;init=0.0)
+  support=count(i->!predicted_terminal[i] && b.weights[i]>0,eachindex(sps))
+  support>0 || throw(FilterSupportFailure(0,removed))
+  rejected=0
+  for i in eachindex(sps)
+    candidate=roughen(sps[i],rng,known_mp)
+    if predicted_terminal[i]
+      b.weights[i]=0.; b.particles[i]=sps[i]
+    elseif isterminal(pomdp,candidate)
+      b.particles[i]=sps[i]; rejected+=1
+    else
+      b.particles[i]=candidate
     end
   end
-  return (n_rejuv = n_rejuv, resampled = resampled, ess = ess, underflow = underflow)
+  n_rejuv=rejuvenate!(b,o,rng;pomdp=pomdp)
+  @assert all(i->!predicted_terminal[i] || b.weights[i]==0,eachindex(sps))
+  lw=[w>0 ? log(w)+observation_loglikelihood(p,o) : -Inf for (p,w) in zip(b.particles,b.weights)]
+  any(isnan,lw) && error("nonfinite filter likelihood")
+  z=maximum(lw); isfinite(z) || error("nonfinite observation likelihood for surviving support")
+  b.weights .= exp.(lw .- z); b.weights ./=sum(b.weights)
+  ess=1/sum(abs2,b.weights); resampled=ess<length(b.particles)/2
+  resampled && resample!(b,rng)
+  @assert terminal_mass(b,pomdp)==0
+  isnothing(known_mp) || @assert all(p -> p.mp == known_mp, b.particles)
+  return (n_rejuv=n_rejuv,resampled=resampled,ess=ess,underflow=false,
+          removed_terminal_mass=removed,surviving_count=support,
+          rejected_roughening_proposals=rejected,revived_trajectories=0,
+          terminal_mass=terminal_mass(b,pomdp),support_failure=false)
 end
 
 function resample!(b::Belief, rng)
@@ -144,7 +191,7 @@ function resample!(b::Belief, rng)
   newp = similar(b.particles)
   i = 1
   for j in 1:n
-    while positions[j] > cumw[i]; i += 1; end
+    while i < n && (positions[j] >= cumw[i] || b.weights[i]==0); i += 1; end
     newp[j] = b.particles[i]
   end
   b.particles = newp
@@ -199,6 +246,7 @@ function collapse_map(b::Belief)
   h = n^(-1 / (d + 4))
   best = 1; best_dens = -Inf
   @inbounds for i in 1:n
+    w[i] > 0 || continue
     dens = 0.0
     for j in 1:n
       q = 0.0
@@ -213,7 +261,7 @@ function collapse_map(b::Belief)
 end
 
 # Same particles and weights, every particle's payload replaced by `m` (payload
-# ablation: prior mean = no payload information, true value = oracle).
+# root substitution; it does not condition the state posterior on payload).
 with_payload(b::Belief, m) =
   Belief(Particle[merge(p, (mp = m,)) for p in b.particles], copy(b.weights))
 

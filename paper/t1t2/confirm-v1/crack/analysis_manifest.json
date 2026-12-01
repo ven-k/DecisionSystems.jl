@@ -1,0 +1,22 @@
+{
+  "generated_unix": 1795593565.773983,
+  "exit_code": 0,
+  "analysis_source_sha256": {
+    "examples/crack_inspection/analyze.jl": "0138ae6c413abd6d8015dfd12a8edd8eec0b99a10bbea382a3c099c5dd4684c7",
+    "paper/t1t2/seed_statistics.jl": "22ba54530c96f801b5f8028c3c087d9ec4fbe807249fb7ce936561e6c70ae8dc"
+  },
+  "env": {
+    "CORRECTED": "1",
+    "FRESH_SEEDS": "1",
+    "SEED_FIRST": "201",
+    "SEED_LAST": "400"
+  },
+  "output_sha256": {
+    "RESULTS.md": "1f6e157e7b165c8384a3ef06871561febd8d1b96d8388edda0923fdd0728af89",
+    "paired_differences.csv": "0e3ebf91181c2c63a25c6efd41209424ce8f253cc506b98e4124cb85d5d750ad",
+    "primary_returns.csv": "9cb748f396c4c87cc713dc8894f1c4ff3ec517cbf5ef72fe2ef54c1e227508bd",
+    "recoveries.csv": "8417b5290f4e2cd64ae93088211ce97da2c85752b0fdda6a7990296006a7229d",
+    "seed_averaged_returns.csv": "ec28c88f9c04b343aa0284f6c920fda393c70c6458a8a4582756a0eac2e4cecf",
+    "seed_clustered_safety.csv": "db5bf288b79037b7c4782e55641b5a7eb10af5d3173f4e887aa30dca869b666f"
+  }
+}

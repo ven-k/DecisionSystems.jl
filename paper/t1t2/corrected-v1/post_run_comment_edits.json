@@ -1,0 +1,17 @@
+{
+  "WareHouse/warehouse_robots/policies.jl": {
+    "run_source_sha256": "bae2b38cdc0de816896503a1552708c2fe8641a5d6a277bb50ffeaee5290f9af",
+    "current_source_sha256": "84ba44fae04c84f1d61bc7378931b3c57599ee9430c42ed55bc19970e7a597cf",
+    "verification": "identical after removing full-line comments"
+  },
+  "WareHouse/warehouse_robots/run.jl": {
+    "run_source_sha256": "bb0119d3b414f6576100948018d5c5450577d19267eecde66a7b65245dc52eda",
+    "current_source_sha256": "2b2cbddd57719f9a3e52af6c956adbabdf239d6ad93cfc99ad4c4b1ca10e5dfb",
+    "verification": "identical after removing full-line comments"
+  },
+  "examples/crack_inspection/policies.jl": {
+    "run_source_sha256": "9b567289c98ba20c17006f48dee1c564698bc4bf0d2923180f34fbaf3d85ed55",
+    "current_source_sha256": "9b645a5553a307b5ef232be23e159ec1a655b5ff5fc61477acc75cd9958a078c",
+    "verification": "identical after removing full-line comments"
+  }
+}

@@ -1,0 +1,3 @@
+elapsed_s=1958.2455041408539
+completed=10
+attempted=10

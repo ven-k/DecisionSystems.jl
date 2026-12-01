@@ -1,12 +1,12 @@
-# Policies compared in the demo. All see the SAME information — an observation
-# each block, which is a noisy crack reading only when they choose :inspect.
+# Non-oracle policies share a sensor interface: noisy readings on :inspect
+# and observed survival on every continuing block. Oracle inputs are explicit below.
 #
-#   RunToFailure      — never inspect, never repair (lower bound)
+#   RunToFailure      — never inspect, never repair (simple baseline)
 #   PeriodicThreshold — inspect every k-th block, repair when the last reading
 #                       crosses θ. The realistic incumbent: a fixed schedule
 #                       acting on the point estimate (certainty-equivalent).
-#   AlwaysInspect     — inspect every block, repair on θ (information upper
-#                       bound, but pays to inspect constantly)
+#   AlwaysInspect     — inspect every block, repair on θ; pays for frequent
+#                       measurements (not an optimal-performance bound)
 #   BeliefPlanner     — particle filter + sparse-sampling forward search over
 #                       action/observation branches; values information and
 #                       tail risk explicitly.
@@ -64,18 +64,23 @@ observe!(p::AlwaysInspect, pomdp, a, o, rng) =
 #   :full          — the filter's belief (the planner as published)
 #   :ce_mean       — certainty equivalence: one particle at the weighted mean of (a, C)
 #   :ce_map        — CE on the MAP particle (KDE mode over standardized (a, log C); T1.1 robustness)
-#   :prior_c       — every particle's C replaced by the prior mean E[C] (no learning of C)
+#   :prior_c       — every particle's C replaced by the prior mean E[C] (root substitution)
 #   :oracle_c      — every particle's C replaced by the component's true C (a kept)
 #   :oracle_state  — one particle at the true (a, C): perfect state information
+#   :ce_quantile   — CE with a safety margin: the one particle at the weighted
+#                    q-quantile of crack length a (paper/t1t2/ce-margin-v1)
 #
 # Open-loop feedback (OLF, `branch_obs = false`, OPEN-WORK K1/W3): the search
 # expects no observation within the lookahead, so its action set excludes
 # :inspect (see `planner_actions`). The filter still updates on every real
 # observation, and leaf rollouts are unchanged (each particle's true state).
-const PLANNER_VIEWS = (:full, :ce_mean, :ce_map, :prior_c, :oracle_c, :oracle_state)
+const PLANNER_VIEWS = (:full, :ce_mean, :ce_map, :prior_c, :oracle_c, :oracle_state, :ce_quantile)
 const C_PRIOR_MEAN = C0 * exp(C_SCATTER^2 / 2)   # mean of the lognormal prior on C
 
 mutable struct BeliefPlanner <: Policy
+  rollout_starts::Int
+  transition_evaluations::Int
+  decision_s::Float64
   n_particles::Int
   depth::Int
   n_obs::Int         # observation branches for :inspect nodes
@@ -87,17 +92,22 @@ mutable struct BeliefPlanner <: Policy
   branch_obs::Bool   # false: open-loop feedback (no observation branching in the search)
   c_true::Float64                                   # set by inform! (:oracle_c only)
   s_true::@NamedTuple{a::Float64, C::Float64}       # set by see_state! (:oracle_state only)
+  q::Float64                                        # safety-margin quantile (:ce_quantile only)
 end
 function BeliefPlanner(; n_particles=50, depth=2, n_obs=4, n_leaf=8, roll_h=20, roll_theta=0.015,
-                       view=:full, branch_obs=true)
+                       view=:full, branch_obs=true, q=NaN)
   view in PLANNER_VIEWS || throw(ArgumentError("view must be one of $PLANNER_VIEWS, got $view"))
-  BeliefPlanner(n_particles, depth, n_obs, n_leaf, roll_h, roll_theta,
-                Belief([(a = A0, C = C0)], [1.0]), view, branch_obs, NaN, (a = NaN, C = NaN))
+  view === :ce_quantile && !(0 < q <= 1) && throw(ArgumentError(":ce_quantile needs 0 < q <= 1, got $q"))
+  BeliefPlanner(0, 0, 0.0, n_particles, depth, n_obs, n_leaf, roll_h, roll_theta,
+                Belief([(a = A0, C = C0)], [1.0]), view, branch_obs, NaN, (a = NaN, C = NaN), q)
 end
 
 reset!(p::BeliefPlanner, pomdp, rng) =
   (p.belief = init_belief(pomdp, p.n_particles, rng); p.c_true = NaN; p.s_true = (a = NaN, C = NaN); nothing)
-observe!(p::BeliefPlanner, pomdp, a, o, rng) = (update!(p.belief, pomdp, a, o, rng); nothing)
+observe!(p::Policy, pomdp, a, o, rng, continuing::Bool) =
+  continuing ? observe!(p, pomdp, a, o, rng) : nothing
+observe!(p::BeliefPlanner, pomdp, a, o, rng, continuing::Bool) =
+  update!(p.belief, pomdp, a, o, rng; continuing=continuing)
 
 # Truth hooks for the oracle views. Neither draws randomness, so every view
 # consumes the policy RNG stream exactly as its search dictates.
@@ -138,11 +148,28 @@ function collapse_map(b::Belief)
   return Belief([ps[best]], [1.0])
 end
 
+# Safety-margin point: the particle at the weighted q-quantile of crack length,
+# i.e. the first particle, in increasing (a, C), at which the cumulative weight
+# reaches q. C breaks ties: right after a repair every particle has a = A0, and
+# the margin must then come from the growth rate. An actual particle, so its
+# (a, C) pair is consistent. q = 1 is the longest surviving crack. Draws no
+# randomness.
+function quantile_particle(b::Belief, q)
+  order = sortperm(b.particles; by = p -> (p.a, p.C))
+  c = 0.0
+  for i in order
+    c += b.weights[i]
+    c >= q - 1e-12 && return Belief([b.particles[i]], [1.0])
+  end
+  return Belief([b.particles[order[end]]], [1.0])
+end
+
 function planner_belief(p::BeliefPlanner)
   v = p.view
   v === :full     && return p.belief
   v === :ce_mean  && return Belief([(a = mean_a(p.belief), C = mean_C(p.belief))], [1.0])
   v === :ce_map   && return collapse_map(p.belief)
+  v === :ce_quantile && return quantile_particle(p.belief, p.q)
   v === :prior_c  && return with_C(p.belief, C_PRIOR_MEAN)
   if v === :oracle_c
     isnan(p.c_true) && error("oracle_c view was not informed of the true C")
@@ -164,9 +191,11 @@ end
 # Fixed rollout policy: repair once the crack passes a threshold, else run.
 # Deterministic per particle (no process noise), so one pass per particle.
 function rollout_value(p::BeliefPlanner, pomdp, s, rng)
+  p.rollout_starts += 1
   total = 0.0; disc = 1.0
   for _ in 1:p.roll_h
     a = s.a >= p.roll_theta ? :repair : :run
+    p.transition_evaluations += 1
     sp = rand(rng, transition(pomdp, s, a))
     total += disc * reward(pomdp, s, a, sp); disc *= DISCOUNT
     isterminal(pomdp, sp) && break
@@ -191,7 +220,7 @@ function propagate(b::Belief, pomdp, a, rng)
     rbar += w * reward(pomdp, b.particles[i], a, sp)
     if isterminal(pomdp, sp)
       pterm += w
-    else
+    elseif w > 0
       push!(keep_p, sp); push!(keep_w, w)
     end
   end
@@ -213,6 +242,7 @@ function belief_value(p::BeliefPlanner, pomdp, b::Belief, depth, rng)
 end
 
 function q_value(p::BeliefPlanner, pomdp, b::Belief, a, depth, rng)
+  p.transition_evaluations += length(b.particles)
   rbar, pterm, surv = propagate(b, pomdp, a, rng)
   (pterm >= 1.0 || isempty(surv.particles)) && return rbar
   if a === :inspect
@@ -236,11 +266,35 @@ function q_value(p::BeliefPlanner, pomdp, b::Belief, a, depth, rng)
 end
 
 function decide(p::BeliefPlanner, pomdp, rng)
+  started = time_ns()
+  p.rollout_starts = 0; p.transition_evaluations = 0
   b = planner_belief(p)
   best_a = :run; best_q = -Inf
   for a in planner_actions(p, pomdp)
     q = q_value(p, pomdp, b, a, p.depth, rng)
     q > best_q && (best_q = q; best_a = a)
   end
+  p.decision_s = (time_ns() - started) / 1e9
   return best_a
 end
+
+# Receives only C at initialization. The current crack length is reconstructed
+# from known A0 and the action history; there is deliberately no see_state! hook.
+mutable struct KnownC <: Policy
+  planner::BeliefPlanner
+end
+KnownC() = KnownC(BeliefPlanner())
+reset!(p::KnownC, pomdp, rng) = nothing
+inform!(p::KnownC, s0) = (p.planner.belief = Belief([(a=A0, C=s0.C)], [1.0]); nothing)
+decide(p::KnownC, pomdp, rng) = decide(p.planner, pomdp, rng)
+function observe!(p::KnownC, pomdp, a, o, rng, continuing::Bool)
+  continuing || return nothing
+  s = only(p.planner.belief.particles)
+  sp = rand(rng, transition(pomdp, s, a))
+  isterminal(pomdp, sp) && throw(FilterSupportFailure(0, 1.0))
+  p.planner.belief = Belief([sp], [1.0])
+  return nothing
+end
+planner_of(p::BeliefPlanner) = p
+planner_of(p::KnownC) = p.planner
+planner_of(::Policy) = nothing

@@ -1,0 +1,1 @@
+terminal particle at contact; roughening revives 48/100 seeded proposals

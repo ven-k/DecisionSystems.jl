@@ -1,0 +1,200 @@
+{
+  "host": "demeter2",
+  "finished_unix": 1795636428.043994,
+  "regression_all_match": true,
+  "regression": [
+    {
+      "label": "planner",
+      "seed_index": 1,
+      "match": true,
+      "new_ret": "9.835535424",
+      "archived_ret": "9.835535424"
+    },
+    {
+      "label": "planner",
+      "seed_index": 2,
+      "match": true,
+      "new_ret": "9.928242395",
+      "archived_ret": "9.928242395"
+    },
+    {
+      "label": "planner",
+      "seed_index": 3,
+      "match": true,
+      "new_ret": "10.53911764",
+      "archived_ret": "10.53911764"
+    },
+    {
+      "label": "planner-olf-cm",
+      "seed_index": 1,
+      "match": true,
+      "new_ret": "10.13787245",
+      "archived_ret": "10.13787245"
+    },
+    {
+      "label": "planner-olf-cm",
+      "seed_index": 2,
+      "match": true,
+      "new_ret": "9.670976653",
+      "archived_ret": "9.670976653"
+    },
+    {
+      "label": "planner-olf-cm",
+      "seed_index": 3,
+      "match": true,
+      "new_ret": "10.53911764",
+      "archived_ret": "10.53911764"
+    },
+    {
+      "label": "planner-r2",
+      "seed_index": 1,
+      "match": true,
+      "new_ret": "10.14188638",
+      "archived_ret": "10.14188638"
+    },
+    {
+      "label": "planner-r2",
+      "seed_index": 2,
+      "match": true,
+      "new_ret": "-40.31074651",
+      "archived_ret": "-40.31074651"
+    },
+    {
+      "label": "planner-r2",
+      "seed_index": 3,
+      "match": true,
+      "new_ret": "10.08828657",
+      "archived_ret": "10.08828657"
+    }
+  ],
+  "smoke": [
+    {
+      "label": "planner-sl",
+      "seed_index": 1,
+      "complete": true,
+      "ret": "10.14185418",
+      "blocks": 21,
+      "wall_s": 22.267,
+      "s_per_decision": 1.0603333333333333,
+      "actions": "sffffffffffffffffffff"
+    },
+    {
+      "label": "planner-olf-cm-sl",
+      "seed_index": 1,
+      "complete": true,
+      "ret": "9.851110045",
+      "blocks": 22,
+      "wall_s": 22.044,
+      "s_per_decision": 1.002,
+      "actions": "sffffffffffsfffffsfsff"
+    },
+    {
+      "label": "planner-olf-cm-d3",
+      "seed_index": 1,
+      "complete": true,
+      "ret": "10.13787245",
+      "blocks": 21,
+      "wall_s": 156.854,
+      "s_per_decision": 7.4692380952380955,
+      "actions": "ssfffffffffffffffffff"
+    },
+    {
+      "label": "planner-d3",
+      "seed_index": 1,
+      "complete": true,
+      "ret": "9.721548825",
+      "blocks": 22,
+      "wall_s": 197.089,
+      "s_per_decision": 8.958590909090908,
+      "actions": "sffffffxxfffffffffffff"
+    }
+  ],
+  "units": [
+    {
+      "test": "WareHouse/warehouse_robots/validate_sensor_leaves.jl",
+      "kind": "unit",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 78.00878500938416
+    }
+  ],
+  "jobs": [
+    {
+      "policy": "planner-sl",
+      "label": "planner-sl",
+      "salt": "0",
+      "first": 1,
+      "last": 1,
+      "kind": "smoke",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 104.0136821269989
+    },
+    {
+      "policy": "planner-olf-cm-sl",
+      "label": "planner-olf-cm-sl",
+      "salt": "0",
+      "first": 1,
+      "last": 1,
+      "kind": "smoke",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 104.01289367675781
+    },
+    {
+      "policy": "planner",
+      "label": "planner",
+      "salt": "0",
+      "first": 1,
+      "last": 3,
+      "kind": "regress",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 116.01731467247009
+    },
+    {
+      "policy": "planner-olf-cm",
+      "label": "planner-olf-cm",
+      "salt": "0",
+      "first": 1,
+      "last": 3,
+      "kind": "regress",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 116.01681804656982
+    },
+    {
+      "policy": "planner",
+      "label": "planner-r2",
+      "salt": "11400714819323198485",
+      "first": 1,
+      "last": 3,
+      "kind": "regress",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 116.01619958877563
+    },
+    {
+      "policy": "planner-olf-cm-d3",
+      "label": "planner-olf-cm-d3",
+      "salt": "0",
+      "first": 1,
+      "last": 1,
+      "kind": "smoke",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 242.03531503677368
+    },
+    {
+      "policy": "planner-d3",
+      "label": "planner-d3",
+      "salt": "0",
+      "first": 1,
+      "last": 1,
+      "kind": "smoke",
+      "batch": "/home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/paper/t1t2/probing-v1/precheck",
+      "exit_code": 0,
+      "elapsed_s": 280.03955364227295
+    }
+  ]
+}

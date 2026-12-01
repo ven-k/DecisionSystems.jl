@@ -1,8 +1,10 @@
 # T1/T2 claims: proposed fixes and validation plan
 
 2026-11-19. Follow-up to [CLAIMS-REVIEW.md](CLAIMS-REVIEW.md) and the code/data
-review. This is a proposal; the implementation changes and experiments below
-have not been performed. Existing results remain the historical record.
+review. The plan below was fixed before corrected experiments. Execution is
+complete and recorded in [corrected-v1/README.md](corrected-v1/README.md) and
+[the corrected scorecard](corrected-v1/SCORECARD.md); existing results
+remain the historical record.
 
 **Recommendation:** correct the crack filter, rerun the affected comparisons,
 and narrow the information-value claims. Keep the measured warehouse CE gap
@@ -18,14 +20,32 @@ directory. If warehouse behavior changes, give it a separate
 `paper/t1t2/corrected-v1/warehouse/` tree. Never merge old and corrected runs
 under the same policy label in one analysis directory.
 
-Before implementation, record source and environment hashes, Julia version,
-seed ranges, policy salts, parameters, and the intended comparisons in a run
-manifest. A Git revision alone is insufficient because the relevant files are
-currently untracked. Preserve the original decision rules in OPEN-WORK.md;
-append a dated correction explaining why their interpretation changed.
+The T1/T2 source, results, and this plan are now committed at baseline
+`b84f80a328cb2aea6d3905f492517ffde87dccb2` (`b84f80a`). Record that baseline
+and the actual corrected-code revision in the run manifest, together with
+any relevant working-tree changes, Julia version, seed ranges, policy salts,
+parameters, and intended comparisons. Record SHA-256 hashes of the exact
+Project.toml and Manifest.toml used for each run; a commit does not capture
+uncommitted environment changes.
 
-Apply these editorial changes to CLAIMS-REVIEW.md and the active conclusions
-in OPEN-WORK.md. Update analyzer-generated labels in the analyzer source when
+Verified baseline Manifest.toml hashes on 2026-11-19:
+
+| Environment | SHA-256 |
+|---|---|
+| `WareHouse/warehouse_robots/env/Manifest.toml` | `a54c8df76172257b603027f9a62df83bf7e2af3c24f6e7cea9ff97757c565e7c` |
+| `WareHouse/warehouse_robots/env-pomcpow/Manifest.toml` | `68de558bbc8c603a46147c58f6a937dd5236a52249897cdc00ab13e70fac74f4` |
+
+Recompute hashes when launching experiments rather than assuming these
+baseline values still apply. Preserve the original decision rules in
+OPEN-WORK.md; append a dated correction explaining why their interpretation
+changed. Mark older “nothing committed” statements as historical where they
+would otherwise describe the current repository state.
+
+Apply these editorial changes to CLAIMS-REVIEW.md, the active conclusions
+in OPEN-WORK.md, [THEME-PLAN.md §9](../THEME-PLAN.md#9-execution-log--t1t2-work-package-in-progress),
+and [CAPABILITIES.md §§1.2–1.3 and 1.5](../../juliacon-talk/CAPABILITIES.md).
+Keep dated historical entries recognizable and add an explicit superseding
+correction. Update analyzer-generated labels in the analyzer source when
 producing corrected tables.
 
 | Location | Proposed replacement or qualification |
@@ -92,9 +112,11 @@ Normalize stably, using log weights where necessary. Resampling and any
 fallback must preserve zero probability for terminal particles in a live
 episode. If no particle supports the observed survival, report a filter
 support failure explicitly. Do not reset uniformly over impossible states,
-silently omit the episode, or publish a selectively completed suite. A
-recovery method, if needed, requires its own documented implementation and
-validation before the suite resumes.
+silently omit the episode, or publish a selectively completed suite. First
+count affected episodes in the preflight below. Its driver should record a
+support failure, stop that episode, and continue to the next seed. A recovery
+method, if needed, requires its own documented implementation and validation
+before the full comparison suite launches.
 
 Log removed terminal mass, effective sample size, support failures, and the
 terminal mass remaining before each decision. These diagnostics should draw
@@ -106,6 +128,29 @@ episodes remain counted; and all corrected live roots have zero terminal
 probability mass. Verify the original seeds 1–3 before changing behavior,
 then verify deterministic replay of the corrected implementation. Corrected
 returns are not required to match the historical returns.
+
+**Preflight before the full suite:** after those checks, run plain
+`planner-olf` with the corrected survival filter on seed indices 1–200,
+`POLICY_SALT=0`, and the existing `n_leaf=8` budget. Write diagnostics to
+`paper/t1t2/corrected-v1/crack/preflight/`, outside the analysis input directory.
+The historical cost of roughly one second per episode suggests a few minutes
+plus startup; record actual runtime rather than making that a requirement.
+
+Record a status for every seed, its first unsupported-survival block if any,
+positive-weight surviving-particle count, removed terminal mass, and any
+separate numerical error. Report affected episodes out of all 200, not a
+failure rate over only completed episodes. Stopping an affected episode means
+this counts its first failure, not every failure that might occur under an
+unimplemented recovery. Preserve partial traces for diagnosis without treating
+partial returns as complete outcomes. An actual environment rupture remains
+a valid completed episode, not a filter support failure.
+
+If any support failures occur, use those traces to implement and validate
+recovery, then rerun this fixed preflight before launching the full suite.
+If none occur, proceed with support checks still enabled for every policy and
+salt; zero failures in this pass do not certify the other configurations.
+The preflight is a diagnostic pass, not a source for policy tuning or a
+replacement for the declared comparison suite.
 
 Audit the same invariant in the warehouse filter, including after roughening
 and rejuvenation. A zero final terminal mass alone must not hide a proposal
@@ -227,9 +272,12 @@ calculation fixed before its outcomes are examined.
 For the corrected crack rerun, predeclare two primary return comparisons:
 `planner − ce-mean` and `planner − planner-olf-cm`. Report their ordinary 95%
 intervals and Holm-adjusted two-sided p-values across this two-comparison
-family. Report other contrasts as exploratory, with their intervals and
-complete results. This prospective rule does not retroactively make the
-historical 125 comparisons confirmatory.
+family. A primary advantage is resolved only when its mean paired difference
+is positive **and its Holm-adjusted two-sided p-value is < 0.05**. A positive
+point estimate alone, or exclusion of zero by an unadjusted interval alone,
+does not pass this rule. Report other contrasts as exploratory, with their
+intervals and complete results. This prospective rule does not retroactively
+make the historical 125 comparisons confirmatory.
 
 For posterior accuracy, extend the warehouse analyzer to report, separately,
 posterior SD, absolute error quantiles, and the shares within 3 kg and 5 kg.
@@ -260,17 +308,18 @@ may be reused after checking that the environment, reward, observations,
 termination, and baseline code are unchanged. If that condition fails,
 rerun them with these fixed settings. Record all reused inputs in the manifest.
 
-Before the full suite, run the semantic filter tests and replay seeds 1–3.
-Then complete all declared runs, including unfavorable outcomes. Report
+Before the full suite, run the semantic filter tests, replay seeds 1–3, and
+complete the 200-seed OLF support preflight in section 2. Then complete all
+declared runs, including unfavorable outcomes. Report
 support failures and incomplete runs explicitly. Do not extend the run budget
 in response to whether an interval excludes zero, and do not read a partially
 completed suite as a final result.
 
 | Result after corrections | Allowed conclusion / next action |
 |---|---|
-| CE gap remains positive under the declared analysis | Belief planning improves mean return over these CE baselines in the tested configuration. |
-| Crack planner retains a positive advantage over OLF-cm, with valid filters and documented budgets | Evidence that anticipating inspection outcomes improves return within this lookahead and leaf approximation. Report the safety tradeoff separately. |
-| Crack advantage disappears or is sensitive to the budget control | The original probing attribution is unsupported or unresolved. Retain the measured comparisons and explain the sensitivity. |
+| `planner − ce-mean` has positive mean and Holm-adjusted two-sided p < 0.05 | Belief planning improves mean return over CE-mean in the tested configuration. Report CE-MAP separately as a robustness comparison. |
+| `planner − planner-olf-cm` has positive mean and Holm-adjusted two-sided p < 0.05, with valid filters and documented budgets | Evidence that anticipating inspection outcomes improves return within this lookahead and leaf approximation. Report the safety tradeoff separately. |
+| Crack probing contrast has nonpositive mean, Holm-adjusted p ≥ 0.05, or material sensitivity to the budget control | The original probing attribution is unsupported or unresolved. Retain the measured comparisons and explain the sensitivity. |
 | Payload substitution remains unresolved | Report uncertainty; do not claim zero information value. |
 | Properly informed crack oracle disagrees materially with state oracle | Stop oracle interpretation and diagnose the implementation. |
 | A support failure or pairing failure remains | The corrected suite is incomplete; do not substitute selected successful episodes for it. |
@@ -285,15 +334,19 @@ Further development after seeing that batch makes it development data too.
 
 ## 7. Deliverables and completion criteria
 
-- A dated amendment to CLAIMS-REVIEW.md and OPEN-WORK.md with the wording
-  corrections and a clear historical/corrected distinction.
+- Dated corrections to CLAIMS-REVIEW.md, OPEN-WORK.md, THEME-PLAN.md §9,
+  and juliacon-talk/CAPABILITIES.md, with a clear historical/corrected
+  distinction and consistent claims across all four documents.
 - A survival-aware crack filter with semantic tests, diagnostic logs, and
-  deterministic corrected replay; a recorded warehouse invariant audit.
+  deterministic corrected replay; a complete 200-seed OLF support-preflight
+  report and validated recovery if needed; a recorded warehouse invariant audit.
 - A documented nominal-budget OLF variant and a `known-c` oracle diagnostic.
 - Analyzer-generated paired return and seed-clustered safety summaries,
   plus reproducible payload accuracy statistics.
-- A complete correction-suite manifest, raw CSVs, results, and a refreshed
-  scorecard that includes null and unfavorable outcomes.
+- A complete correction-suite manifest recording baseline `b84f80a`, the
+  corrected-code revision and relevant changes, and environment hashes;
+  raw CSVs, results, and a refreshed scorecard applying the explicit
+  Holm-adjusted p < 0.05 rule and including null and unfavorable outcomes.
 
 The minimum publishable repair does not require a new MPC baseline, a sensor
 sweep, longer-horizon warehouse planning, or a new uncertainty mechanism.

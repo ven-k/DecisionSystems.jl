@@ -1,0 +1,120 @@
+
+[2692856] signal 15: Terminated
+in expression starting at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/recovery_suite.jl:70
+ijl_get_nth_field at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/datatype.c:1814
+ijl_field_index at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/datatype.c:1788
+get_fieldtype at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/builtins.c:1213
+diff_types at ./namedtuple.jl:406
+diff_fallback at ./namedtuple.jl:414
+structdiff at ./namedtuple.jl:457 [inlined]
+delete at /home/ven-k/.julia/packages/Accessors/e7kZq/src/optics.jl:400 [inlined]
+#remake#932 at /home/ven-k/.julia/packages/SciMLBase/THNIx/src/remake.jl:302
+remake at /home/ven-k/.julia/packages/SciMLBase/THNIx/src/remake.jl:274
+unknown function (ip: 0x7dc3f45aba20) at (unknown file)
+#remake#933 at /home/ven-k/.julia/packages/SciMLBase/THNIx/src/remake.jl:401
+remake at /home/ven-k/.julia/packages/SciMLBase/THNIx/src/remake.jl:366
+unknown function (ip: 0x7dc3f45ab710) at (unknown file)
+#get_concrete_problem#40 at /home/ven-k/.julia/packages/DiffEqBase/Nvq2W/src/solve.jl:718
+get_concrete_problem at /home/ven-k/.julia/packages/DiffEqBase/Nvq2W/src/solve.jl:696 [inlined]
+#init_up#25 at /home/ven-k/.julia/packages/DiffEqBase/Nvq2W/src/solve.jl:141
+init_up at /home/ven-k/.julia/packages/DiffEqBase/Nvq2W/src/solve.jl:124 [inlined]
+#init#23 at /home/ven-k/.julia/packages/DiffEqBase/Nvq2W/src/solve.jl:117 [inlined]
+init at /home/ven-k/.julia/packages/DiffEqBase/Nvq2W/src/solve.jl:106
+unknown function (ip: 0x7dc3f45a6cef) at (unknown file)
+_simulate_step_core at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/src/simulate_step.jl:11
+_simulate_step at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/src/simulate_step.jl:21 [inlined]
+#17 at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/src/interfaces.jl:3 [inlined]
+rand at /home/ven-k/.julia/packages/POMDPTools/4nD6N/src/POMDPDistributions/implicit.jl:44 [inlined]
+rand at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/usr/share/julia/stdlib/v1.12/Random/src/Random.jl:255
+unknown function (ip: 0x7dc3e8d06097) at (unknown file)
+rollout_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:190
+#leaf_value##0 at ./none (unknown line)
+MappingRF at ./reduce.jl:92
+unknown function (ip: 0x7dc3e8d06e7c) at (unknown file)
+_foldl_impl at ./reduce.jl:54
+foldl_impl at ./reduce.jl:40 [inlined]
+mapfoldl_impl at ./reduce.jl:36 [inlined]
+#mapfoldl#270 at ./reduce.jl:167 [inlined]
+mapfoldl at ./reduce.jl:167 [inlined]
+#mapreduce#274 at ./reduce.jl:299 [inlined]
+mapreduce at ./reduce.jl:299 [inlined]
+#sum#277 at ./reduce.jl:524 [inlined]
+sum at ./reduce.jl:524 [inlined]
+#sum#278 at ./reduce.jl:553 [inlined]
+sum at ./reduce.jl:553 [inlined]
+leaf_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:199
+belief_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:262
+q_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:273
+#belief_value##0 at ./none (unknown line)
+MappingRF at ./reduce.jl:92 [inlined]
+_foldl_impl at ./reduce.jl:54
+foldl_impl at ./reduce.jl:40
+mapfoldl_impl at ./reduce.jl:36
+unknown function (ip: 0x7dc3e8d05548) at (unknown file)
+#mapfoldl#270 at ./reduce.jl:167
+mapfoldl at ./reduce.jl:167 [inlined]
+#mapreduce#274 at ./reduce.jl:299 [inlined]
+mapreduce at ./reduce.jl:299
+unknown function (ip: 0x7dc3e8d04e36) at (unknown file)
+#maximum#284 at ./reduce.jl:696
+maximum at ./reduce.jl:696
+belief_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:263
+q_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:282
+#belief_value##0 at ./none (unknown line)
+MappingRF at ./reduce.jl:92 [inlined]
+_foldl_impl at ./reduce.jl:54
+foldl_impl at ./reduce.jl:40
+mapfoldl_impl at ./reduce.jl:36
+unknown function (ip: 0x7dc3e8d05548) at (unknown file)
+#mapfoldl#270 at ./reduce.jl:167
+mapfoldl at ./reduce.jl:167 [inlined]
+#mapreduce#274 at ./reduce.jl:299 [inlined]
+mapreduce at ./reduce.jl:299
+unknown function (ip: 0x7dc3e8d04e36) at (unknown file)
+#maximum#284 at ./reduce.jl:696
+maximum at ./reduce.jl:696
+belief_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:263
+q_value at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:282
+decide at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/policies.jl:293
+unknown function (ip: 0x7dc3f45ee18a) at (unknown file)
+decide at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/recovery.jl:53
+#run_episode#130 at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/run.jl:59
+run_episode at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/run.jl:47 [inlined]
+#correction_main##2 at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/recovery_suite.jl:27
+#open#330 at ./io.jl:412
+open at ./io.jl:409 [inlined]
+#correction_main##0 at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/recovery_suite.jl:22 [inlined]
+#open#330 at ./io.jl:412
+open at ./io.jl:409
+correction_main at /home/ven-k/.julia/dev/DecisionSystems-t1-t2.jl/WareHouse/warehouse_robots/recovery_suite.jl:20
+unknown function (ip: 0x7dc3f45a12cf) at (unknown file)
+jl_apply at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+do_call at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:123
+eval_value at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:243
+eval_stmt_value at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:194 [inlined]
+eval_body at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:707
+jl_interpret_toplevel_thunk at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/interpreter.c:898
+jl_toplevel_eval_flex at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:1035
+jl_toplevel_eval_flex at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:975
+ijl_toplevel_eval at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:1047
+ijl_toplevel_eval_in at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/toplevel.c:1092
+eval at ./boot.jl:489
+include_string at ./loading.jl:2874
+_include at ./loading.jl:2934
+include at ./Base.jl:306
+exec_options at ./client.jl:317
+_start at ./client.jl:550
+jfptr__start_63319.1 at /home/ven-k/.julia/juliaup-depots/juliahub.com/juliaup2/juliaup/julia-1.12.6+0.x64.linux.gnu/lib/julia/sys.so (unknown line)
+jl_apply at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/julia.h:2391 [inlined]
+true_main at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/jlapi.c:971
+jl_repl_entrypoint at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/src/jlapi.c:1139
+main at /cache/build/builder-amdci5-4/julialang/julia-release-1-dot-12/cli/loader_exe.c:58
+unknown function (ip: 0x7dc44942a1c9) at /lib/x86_64-linux-gnu/libc.so.6
+__libc_start_main at /lib/x86_64-linux-gnu/libc.so.6 (unknown line)
+unknown function (ip: 0x4010b8) at /workspace/srcdir/glibc-2.17/csu/../sysdeps/x86_64/start.S
+unknown function (ip: (nil)) at (unknown file)
+Allocations: 1305779869 (Pool: 1305777817; Big: 2052); GC: 732
+Important Note: JuliaHub provides Dyad for educational and personal use (https://juliahub.com/products/dyad).
+Commercial use requires a license, please contact us for details (https://juliahub.com/company/contact-us-dyad).
+
+To report any bugs, issues, or to request features for Dyad software, please use the public GitHub repository DyadIssues located at https://github.com/DyadLang/DyadIssues.

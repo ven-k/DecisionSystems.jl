@@ -1,0 +1,20 @@
+Precompiling packages...
+   3401.9 ms  ✓ Test
+  1 dependency successfully precompiled in 3 seconds. 7 already precompiled.
+Precompiling packages...
+    523.6 ms  ✓ InverseFunctions → InverseFunctionsTestExt
+  1 dependency successfully precompiled in 1 seconds. 9 already precompiled.
+Precompiling packages...
+    519.9 ms  ✓ Accessors → TestExt
+  1 dependency successfully precompiled in 1 seconds. 21 already precompiled.
+Precompiling packages...
+   1202.1 ms  ✓ Distributions → DistributionsTestExt
+  1 dependency successfully precompiled in 1 seconds. 64 already precompiled.
+Test Summary:         | Pass  Total  Time
+Survival conditioning |   31     31  1.2s
+Test Summary:        | Pass  Total  Time
+Nominal leaf budgets |    6      6  0.2s
+Test Summary:                             | Pass  Total  Time
+Known C reconstructs operation and repair |   35     35  2.1s
+Test Summary:                  | Pass  Total  Time
+Corrected deterministic replay |    9      9  5.8s

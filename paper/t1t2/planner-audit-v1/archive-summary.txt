@@ -1,0 +1,14 @@
+development
+planner 400 reported/first-event 20 36 episodes with a missed event 16 truncated return 16.2363
+periodic 200 reported/first-event 3 5 episodes with a missed event 2 truncated return 16.1225
+known-c 200 reported/first-event 0 56 episodes with a missed event 56 truncated return 12.5883
+ce-mean 400 reported/first-event 387 387 episodes with a missed event 112 truncated return 0.938
+planner-olf-cm 400 reported/first-event 17 18 episodes with a missed event 6 truncated return 15.8343
+fresh
+planner 400 reported/first-event 26 40 episodes with a missed event 22 truncated return 15.8429
+periodic 200 reported/first-event 2 6 episodes with a missed event 4 truncated return 15.9768
+known-c 200 reported/first-event 0 62 episodes with a missed event 62 truncated return 12.1408
+ce-mean 400 reported/first-event 388 388 episodes with a missed event 124 truncated return 1.653
+planner-olf-cm 400 reported/first-event 20 24 episodes with a missed event 18 truncated return 15.3492
+first-event prefixes: 29614 sum predicted: 1.6172683477271768 events: 40 zero forecasts at event: 39 largest forecast at event: 0.0038920212931978257
+reference search on reported failure roots: Counter({'run': 21, 'inspect': 5})

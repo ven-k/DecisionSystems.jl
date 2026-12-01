@@ -1,0 +1,4 @@
+policy,seed_index,seed,ret,collided,reached,n_stop,blocks,time_s,mp,sm0,vc0,wall_s,actions
+planner-r2,1,20260810,10.14188638,0,1,0,21,10.50,79.42741546,4.593759206,0.7307916136,13.922,fffffffffffffffffffff
+planner-r2,2,20260811,-40.31074651,1,0,1,15,7.50,70.1593623,7.981715506,0.5908439567,9.540,ssffffffffffffx
+planner-r2,3,20260812,10.08828657,0,1,0,21,10.50,29.05458121,9.201175054,0.7653245363,10.439,sfsfffsffffffffffffff

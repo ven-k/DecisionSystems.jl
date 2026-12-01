@@ -1,0 +1,4 @@
+policy,seed_index,status,first_unsupported_block,surviving_count,removed_terminal_mass,numerical_error,wall_s
+planner,1,complete,,,,,14.118855953216553
+planner,2,complete,,,,,11.745398044586182
+planner,3,complete,,,,,9.67013692855835

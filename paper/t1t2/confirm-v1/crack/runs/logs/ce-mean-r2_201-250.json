@@ -1,0 +1,10 @@
+{
+  "policy": "ce-mean",
+  "label": "ce-mean-r2",
+  "salt": "11400714819323198485",
+  "first": 201,
+  "last": 250,
+  "started_unix": 1795593067.0065062,
+  "exit_code": 0,
+  "elapsed_s": 106.4721097946167
+}

@@ -1,0 +1,10 @@
+{
+  "policy": "planner-olf",
+  "label": "planner-olf-r2",
+  "salt": "11400714819323198485",
+  "first": 301,
+  "last": 350,
+  "started_unix": 1795593063.3748746,
+  "exit_code": 0,
+  "elapsed_s": 65.8487377166748
+}

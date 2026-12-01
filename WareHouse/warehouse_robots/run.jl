@@ -14,7 +14,7 @@
 #
 #   MODE=paired POLICY=planner FIRST=1 LAST=200 OUT=<dir> julia --project=... run.jl
 #   POLICY ∈ run-fast, slow-zone (grid-tuned on FIRST:LAST), planner, ce-mean,
-#            ce-map, payload-prior, payload-oracle, payload-recentred,
+#            ce-map, payload-prior, payload-oracle, known-payload, payload-recentred,
 #            payload-narrow, mover-mean, planner-olf, planner-olf-cm
 
 const HERE = @__DIR__
@@ -50,11 +50,12 @@ function run_episode(pomdp, policy, seed; max_blocks=MAXBLOCK, trace=nothing)
   reset!(policy, pomdp, prng)
   s = rand(rng, initialstate(pomdp))       # identical across policies at fixed seed
   s0 = s
-  inform!(policy, s0)                      # no-op except for the payload oracle; draws nothing
+  inform!(policy, s0)                      # payload-informed arms read only s0.mp
   total = 0.0; disc = 1.0
   collided_ep = false; reached = false; n_stop = 0; blocks = 0
   acts = Char[]
   for _ in 1:max_blocks
+    hasproperty(policy,:belief) && (@assert terminal_mass(policy.belief,pomdp)==0)
     a = decide(policy, pomdp, prng)
     sp = rand(rng, transition(pomdp, s, a))
     o  = rand(rng, observation(pomdp, s, a, sp))
@@ -63,8 +64,8 @@ function run_episode(pomdp, policy, seed; max_blocks=MAXBLOCK, trace=nothing)
     blocks += 1
     push!(acts, action_char(a))
     trace !== nothing && push!(trace, (s = s, a = a, sp = sp, o = o,
-      belief = policy isa BeliefPlanner ? deepcopy(policy.belief) : nothing))
-    observe!(policy, pomdp, a, o, prng)
+      belief = hasproperty(policy,:belief) ? deepcopy(policy.belief) : nothing))
+    observe!(policy, pomdp, a, o, prng, !isterminal(pomdp,sp))
     if isterminal(pomdp, sp)
       collided_ep = collided(sp)
       reached = !collided_ep && sp.se >= S_GOAL
@@ -170,6 +171,7 @@ end
 const POLICY_MAKERS = Dict(
   "run-fast"       => () -> RunFast(),
   "planner"        => () -> BeliefPlanner(),
+  "known-payload"  => () -> BeliefPlanner(known_payload = true),
   "ce-mean"        => () -> BeliefPlanner(view = :ce_mean),
   "ce-map"         => () -> BeliefPlanner(view = :ce_map),
   "payload-prior"  => () -> BeliefPlanner(view = :payload_prior),
@@ -178,9 +180,16 @@ const POLICY_MAKERS = Dict(
   "payload-narrow"    => () -> BeliefPlanner(view = :payload_narrow),
   "mover-mean"        => () -> BeliefPlanner(view = :mover_mean),
   "planner-olf"       => () -> BeliefPlanner(branch_obs = false),
-  # compute-matched OLF: 3 actions × 144 leaf rollouts = the planner's 6 obs × 3 × 24 = 432
+  # OLF matched on nominal leaf-rollout count: 3 actions × 144 leaf rollouts = the planner's 6 obs × 3 × 24 = 432
   # leaf rollouts per root action
   "planner-olf-cm"    => () -> BeliefPlanner(branch_obs = false, n_leaf = 144),
+  # paper/t1t2/probing-v1/PLAN.md. Depth 3: 3·6·3·6·3 = 972 leaves × 24 = 23,328
+  # nominal rollouts; OLF-cm-d3: 3·3·3 = 27 leaves × 864 = 23,328.
+  "planner-d3"        => () -> BeliefPlanner(depth = 3),
+  "planner-olf-cm-d3" => () -> BeliefPlanner(depth = 3, branch_obs = false, n_leaf = 864),
+  # Sensor-limited leaves at depth 2: 1,296 nominal rollouts each, as planner / planner-olf-cm.
+  "planner-sl"        => () -> BeliefPlanner(leaf = :sensor),
+  "planner-olf-cm-sl" => () -> BeliefPlanner(branch_obs = false, n_leaf = 144, leaf = :sensor),
 )
 
 const EPISODE_HEADER = "policy,seed_index,seed,ret,collided,reached,n_stop,blocks,time_s,mp,sm0,vc0,wall_s,actions"

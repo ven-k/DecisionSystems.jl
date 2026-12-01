@@ -1,0 +1,4 @@
+Test Summary:                                          | Pass  Total  Time
+Rupture is absorbing in both physical transition paths |   53     53  1.6s
+Test Summary:                                           | Pass  Total  Time
+Repair resets crack age and preserves material evidence |    4      4  0.3s

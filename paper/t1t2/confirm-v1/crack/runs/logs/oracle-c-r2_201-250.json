@@ -1,0 +1,10 @@
+{
+  "policy": "oracle-c",
+  "label": "oracle-c-r2",
+  "salt": "11400714819323198485",
+  "first": 201,
+  "last": 250,
+  "started_unix": 1795592414.5255392,
+  "exit_code": 0,
+  "elapsed_s": 371.63236260414124
+}

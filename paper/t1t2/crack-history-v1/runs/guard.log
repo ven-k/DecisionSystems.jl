@@ -1,0 +1,10 @@
+2026-11-28 17:03:10 start cap=48 ncpu=64 reserve=2 min_avail_gb=50.0 avail_gb=352.3
+2026-11-28 17:03:10 mem avail_gb=352.3
+2026-11-28 17:03:13 others=0.0 cores allowed=48 running=0 queued=48
+2026-11-28 17:04:10 mem avail_gb=315.9
+2026-11-28 17:05:10 mem avail_gb=310.9
+2026-11-28 17:06:10 mem avail_gb=324.1
+2026-11-28 17:07:10 mem avail_gb=324.5
+2026-11-28 17:08:10 mem avail_gb=341.4
+2026-11-28 17:09:10 mem avail_gb=345.4
+2026-11-28 17:09:39 all jobs finished

@@ -1,0 +1,4 @@
+policy,seed_index,block,removed_terminal_mass,surviving_count,recovery_proposals,recovery_candidates,recovery_ess,recovery_rejected_trajectories
+payload-prior-r3,30,21,0.9999999999999999,0,7168,512,1.0940592573662253,6646
+payload-prior-r2,64,17,1.0000000000000013,0,768,512,1.2229654594330035,116
+pomcpow-h,62,20,1.0000000000000013,0,1024,512,1.5051331972647701,357

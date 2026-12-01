@@ -1,0 +1,80 @@
+Precompiling packages...
+    REPL Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/REPL/u0gqU_YiRph.ji.pidfile)
+    Pkg Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/Pkg/tUTdb_YiRph.ji.pidfile)
+    UnicodePlots Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/UnicodePlots/Ctj9q_YiRph.ji.pidfile)
+   3614.2 ms  ✓ REPL
+   5078.4 ms  ✓ LineSearch
+  12968.2 ms  ✓ PrettyTables
+    SymbolicIndexingInterface → SymbolicIndexingInterfacePrettyTablesExt Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/SymbolicIndexingInterfacePrettyTablesExt/LH3bA_YiRph.ji.pidfile)
+    709.4 ms  ✓ SymbolicIndexingInterface → SymbolicIndexingInterfacePrettyTablesExt
+  18407.8 ms  ✓ UnicodePlots
+  19634.4 ms  ✓ Pkg
+    LazyArtifacts Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/LazyArtifacts/MRP8l_YiRph.ji.pidfile)
+    Pkg → REPLExt Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/REPLExt/m7ggP_YiRph.ji.pidfile)
+    POMDPs Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/POMDPs/GAotg_YiRph.ji.pidfile)
+    695.0 ms  ✓ LazyArtifacts
+    IntelOpenMP_jll Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/IntelOpenMP_jll/3Hg0P_YiRph.ji.pidfile)
+    oneTBB_jll Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/oneTBB_jll/S2snd_YiRph.ji.pidfile)
+   4077.3 ms  ✓ TimerOutputs
+   1695.9 ms  ✓ POMDPs
+   1066.8 ms  ✓ IntelOpenMP_jll
+   1066.5 ms  ✓ oneTBB_jll
+    MKL_jll Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/MKL_jll/DHEix_YiRph.ji.pidfile)
+   1001.1 ms  ✓ MKL_jll
+    LinearSolve Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/LinearSolve/WR6RC_YiRph.ji.pidfile)
+   4051.1 ms  ✓ Pkg → REPLExt
+   6980.4 ms  ✓ NonlinearSolveBase
+    853.5 ms  ✓ NonlinearSolveBase → NonlinearSolveBaseLineSearchExt
+   1012.4 ms  ✓ NonlinearSolveBase → NonlinearSolveBaseSparseMatrixColoringsExt
+   1106.6 ms  ✓ NonlinearSolveBase → NonlinearSolveBaseSparseArraysExt
+   2410.4 ms  ✓ BracketingNonlinearSolve
+    971.8 ms  ✓ BracketingNonlinearSolve → BracketingNonlinearSolveForwardDiffExt
+   3898.2 ms  ✓ NonlinearSolveBase → NonlinearSolveBaseForwardDiffExt
+   9580.7 ms  ✓ LinearSolve
+    LinearSolve → LinearSolveForwardDiffExt Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/LinearSolveForwardDiffExt/AVpfb_YiRph.ji.pidfile)
+    LinearSolve → LinearSolveEnzymeExt Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/LinearSolveEnzymeExt/SATZE_YiRph.ji.pidfile)
+    LinearSolve → LinearSolveArnoldiMethodExt Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/LinearSolveArnoldiMethodExt/cjZEM_YiRph.ji.pidfile)
+    NonlinearSolveBase → NonlinearSolveBaseLinearSolveExt Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/NonlinearSolveBaseLinearSolveExt/Y1jQg_YiRph.ji.pidfile)
+   2614.2 ms  ✓ DiffEqBase
+   1181.1 ms  ✓ LinearSolve → LinearSolveEnzymeExt
+   1256.7 ms  ✓ LinearSolve → LinearSolveArnoldiMethodExt
+   1002.1 ms  ✓ DiffEqBase → DiffEqBaseSparseArraysExt
+   1865.2 ms  ✓ NonlinearSolveBase → NonlinearSolveBaseLinearSolveExt
+    NonlinearSolveQuasiNewton Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/NonlinearSolveQuasiNewton/U7BzS_YiRph.ji.pidfile)
+   2373.1 ms  ✓ LinearSolve → LinearSolveForwardDiffExt
+    NonlinearSolveFirstOrder Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/NonlinearSolveFirstOrder/aftvH_YiRph.ji.pidfile)
+   6712.6 ms  ✓ NonlinearSolveSpectralMethods
+   2904.2 ms  ✓ DiffEqBase → DiffEqBaseForwardDiffExt
+    977.1 ms  ✓ NonlinearSolveSpectralMethods → NonlinearSolveSpectralMethodsForwardDiffExt
+   3831.0 ms  ✓ OrdinaryDiffEqCore
+   5973.6 ms  ✓ SimpleNonlinearSolve
+   1092.5 ms  ✓ OrdinaryDiffEqCore → OrdinaryDiffEqCoreSparseArraysExt
+   3745.3 ms  ✓ OrdinaryDiffEqDifferentiation
+  25508.5 ms  ✓ DataFrames
+   1477.1 ms  ✓ OrdinaryDiffEqDifferentiation → OrdinaryDiffEqDifferentiationSparseArraysExt
+   7279.1 ms  ✓ OrdinaryDiffEqTsit5
+  11779.4 ms  ✓ NonlinearSolveQuasiNewton
+    NonlinearSolveQuasiNewton → NonlinearSolveQuasiNewtonForwardDiffExt Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/NonlinearSolveQuasiNewtonForwardDiffExt/PT5v2_YiRph.ji.pidfile)
+   1352.4 ms  ✓ NonlinearSolveQuasiNewton → NonlinearSolveQuasiNewtonForwardDiffExt
+   5339.0 ms  ✓ POMDPTools
+  17724.5 ms  ✓ OrdinaryDiffEqVerner
+  23347.2 ms  ✓ NonlinearSolveFirstOrder
+    NonlinearSolve Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/NonlinearSolve/8YWaI_YiRph.ji.pidfile)
+  19585.5 ms  ✓ OrdinaryDiffEqRosenbrock
+  30007.8 ms  ✓ NonlinearSolve
+    OrdinaryDiffEqNonlinearSolve Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/OrdinaryDiffEqNonlinearSolve/jGadk_YiRph.ji.pidfile)
+   4160.9 ms  ✓ OrdinaryDiffEqNonlinearSolve
+    OrdinaryDiffEqSDIRK Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/OrdinaryDiffEqSDIRK/gKeQT_YiRph.ji.pidfile)
+  25036.0 ms  ✓ OrdinaryDiffEqSDIRK
+    OrdinaryDiffEqBDF Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/OrdinaryDiffEqBDF/DafTP_YiRph.ji.pidfile)
+   9793.6 ms  ✓ OrdinaryDiffEqBDF
+    OrdinaryDiffEqDefault Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/OrdinaryDiffEqDefault/lMvuj_YiRph.ji.pidfile)
+  42513.3 ms  ✓ OrdinaryDiffEqDefault
+    OrdinaryDiffEq Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/OrdinaryDiffEq/DlSvy_YiRph.ji.pidfile)
+   3171.8 ms  ✓ OrdinaryDiffEq
+    DecisionSystems Being precompiled by another process (pid: 2, pidfile: /tmp/claims-fix-depot/compiled/v1.12/DecisionSystems/VhF7K_YiRph.ji.pidfile)
+   5849.5 ms  ✓ DecisionSystems
+  50 dependencies successfully precompiled in 179 seconds. 201 already precompiled.
+(1, 16.636268649579698, 4, 0.019999999999999993)
+(2, 17.00253566983959, 1, 0.019999999999999993)
+(3, 16.1697398921259, 2, 0.019999999999999993)

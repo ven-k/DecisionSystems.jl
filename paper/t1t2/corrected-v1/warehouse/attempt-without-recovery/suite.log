@@ -1,0 +1,13 @@
+ce-mean-r2 1 50 0 517.3
+ce-mean 1 50 0 519.3
+ce-map 1 50 0 520.5
+ce-map-r2 1 50 0 525.1
+ce-mean-r3 1 50 0 527.1
+mover-mean-r2 1 50 0 597.8
+mover-mean-r3 1 50 0 603.0
+mover-mean 1 50 0 605.9
+payload-narrow-r3 1 50 0 634.0
+payload-narrow 1 50 0 635.6
+payload-narrow-r2 1 50 0 650.2
+payload-oracle 1 50 0 650.9
+planner-olf 1 50 0 186.1

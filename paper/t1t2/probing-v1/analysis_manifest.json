@@ -1,0 +1,11 @@
+{
+  "exit_code": 0,
+  "generated_unix": 1795645061.1493044,
+  "analyzer_sha256": "4a90dd3260757131aedeee41788aefdbc07f1333d02c6038b6afdc2b06df0f0e",
+  "output_sha256": {
+    "RESULTS.md": "ba23ba42b314e7da588af8c26deaaf995331474cfb5e3c8561a0d44b8088bc1e",
+    "cost_contrasts.csv": "0773015bb10da9896fed43e41919172da2576678e996162f4ba54da438436397",
+    "family.csv": "5c0d5227c699e8f3f4c4084dad9aa2ce600b114ae4f06cd92ff367c7ce484911",
+    "timing.csv": "a477f28267f469c574e500e6fd5c042ef926e3bb6a3e8d8ddda8b34500786586"
+  }
+}

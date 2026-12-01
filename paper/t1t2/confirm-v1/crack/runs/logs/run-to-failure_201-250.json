@@ -1,0 +1,10 @@
+{
+  "policy": "run-to-failure",
+  "label": "run-to-failure",
+  "salt": "0",
+  "first": 201,
+  "last": 250,
+  "started_unix": 1795593077.0199373,
+  "exit_code": 0,
+  "elapsed_s": 11.369018316268921
+}

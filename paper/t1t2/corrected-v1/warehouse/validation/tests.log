@@ -1,0 +1,8 @@
+Important Note: JuliaHub provides Dyad for educational and personal use (https://juliahub.com/products/dyad).
+Commercial use requires a license, please contact us for details (https://juliahub.com/company/contact-us-dyad).
+
+To report any bugs, issues, or to request features for Dyad software, please use the public GitHub repository DyadIssues located at https://github.com/DyadLang/DyadIssues.
+Test Summary:                              | Pass  Total  Time
+Warehouse survival and proposal provenance |  607    607  1.3s
+Test Summary:              | Pass  Total     Time
+Corrected warehouse replay |    9      9  1m06.2s

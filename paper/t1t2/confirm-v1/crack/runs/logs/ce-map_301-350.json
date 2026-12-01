@@ -1,0 +1,10 @@
+{
+  "policy": "ce-map",
+  "label": "ce-map",
+  "salt": "0",
+  "first": 301,
+  "last": 350,
+  "started_unix": 1795592962.7498083,
+  "exit_code": 0,
+  "elapsed_s": 104.25562453269958
+}

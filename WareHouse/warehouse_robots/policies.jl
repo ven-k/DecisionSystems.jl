@@ -1,8 +1,8 @@
-# Policies compared in the demo. All see the SAME information — odometry every
-# block, plus a lidar reading of the mover only when line of sight clears the
-# rack. None of them see the hidden state.
+# Non-oracle policies share odometry and visible-mover lidar readings.
+# Diagnostic root substitutions below receive their explicitly named truth
+# inputs; these do not condition the filter posterior on that information.
 #
-#   RunFast      — always :fast (throughput upper bound, safety lower bound)
+#   RunFast      — always :fast (simple throughput-focused baseline)
 #   SlowZoneStop — the realistic incumbent: blanket slow zone of radius R
 #                  around the crossing, plus a reactive stop when a VISIBLE
 #                  mover is within θ of the crossing. (θ = 0 disables the
@@ -18,8 +18,8 @@
 #                     an ensemble of one (THEME-PLAN T1.1, primary CE baseline).
 #   :ce_map         — CE on the MAP particle (KDE mode; T1.1 robustness check).
 #   :payload_prior  — every particle's payload replaced by the prior mean
-#                     (T2.1: planning without payload information).
-#   :payload_oracle — payload replaced by the true value (T2.1 oracle).
+#                     (root substitution; original state marginal and weights retained).
+#   :payload_oracle — root payload replaced by truth; not a conditional information oracle.
 # The payload ablation acts on the planner's input, not inside the filter: a
 # filter whose particles all carry the wrong payload dead-reckons the ego's
 # own position/speed off its odometry (12 seeds under the incumbent's actions:
@@ -30,8 +30,9 @@
 abstract type Policy end
 
 # Hook called once per episode with the true initial state, after it is drawn
-# and before the first decision. Only the payload oracle uses it.
+# and before the first decision. Payload-informed policies use only s0.mp.
 inform!(::Policy, s0) = nothing
+fixed_payload(::Policy) = nothing
 
 # --- Baselines ----------------------------------------------------------------
 mutable struct RunFast <: Policy end
@@ -113,18 +114,21 @@ mutable struct BeliefPlanner <: Policy
   belief::Belief
   view::Symbol
   branch_obs::Bool                  # false: open-loop feedback (no observation branching)
-  mp_true::Float64                  # set by inform! for :payload_oracle only
+  mp_true::Float64                  # revealed mass for payload-informed arms
   filter_log::Vector{Any}           # one entry per filter step (posterior-σ export)
+  leaf::Symbol                      # :state (default) or :sensor (sensor-limited leaves)
+  known_payload::Bool               # condition the filter on the revealed payload
 end
 # n_obs=6 / n_leaf=24 rather than 3/6: with the filter's observation-driven
 # rejuvenation in place, the extra observation branches are what remove the last
 # collisions (40 episodes: 2% -> 0%). Under the diverging filter more search made
 # things *worse*, which is why these were originally set low — see STATUS.md.
 function BeliefPlanner(; n_particles=60, depth=2, n_obs=6, n_leaf=24, roll_h=20, view=:full,
-                       branch_obs=true)
+                       branch_obs=true, leaf=:state, known_payload=false)
   view in PLANNER_VIEWS || throw(ArgumentError("view must be one of $PLANNER_VIEWS, got $view"))
+  leaf in (:state, :sensor) || throw(ArgumentError("leaf must be :state or :sensor, got $leaf"))
   BeliefPlanner(n_particles, depth, n_obs, n_leaf, roll_h, Belief(Particle[], Float64[]),
-                view, branch_obs, NaN, Any[])
+                view, branch_obs, NaN, Any[], leaf, known_payload)
 end
 
 function reset!(p::BeliefPlanner, pomdp, rng)
@@ -134,16 +138,29 @@ function reset!(p::BeliefPlanner, pomdp, rng)
   return nothing
 end
 
-inform!(p::BeliefPlanner, s0) =
-  (p.view in (:payload_oracle, :payload_recentred, :payload_narrow) && (p.mp_true = s0.mp); nothing)
+function inform!(p::BeliefPlanner, s0)
+  if p.known_payload
+    p.mp_true = s0.mp
+    condition_prior_on_payload!(p.belief.particles, s0.mp)
+  elseif p.view in (:payload_oracle, :payload_recentred, :payload_narrow)
+    p.mp_true = s0.mp
+  end
+  return nothing
+end
 
-function observe!(p::BeliefPlanner, pomdp, a, o, rng)
-  st = update!(p.belief, pomdp, a, o, rng)
+fixed_payload(p::BeliefPlanner) = p.known_payload ? p.mp_true : nothing
+
+observe!(p::Policy,pomdp,a,o,rng,continuing::Bool) = continuing ? observe!(p,pomdp,a,o,rng) : nothing
+
+function observe!(p::BeliefPlanner, pomdp, a, o, rng, continuing::Bool)
+  continuing || return nothing
+  st = update!(p.belief, pomdp, a, o, rng; continuing=continuing, known_mp=fixed_payload(p))
   push!(p.filter_log, (mp_mean = mean_mp(p.belief), mp_sd = sd_mp(p.belief), st...))
   return nothing
 end
 
 function planner_belief(p::BeliefPlanner)
+  p.known_payload && @assert all(q -> q.mp == p.mp_true, p.belief.particles)
   v = p.view
   v === :full           && return p.belief
   v === :ce_mean        && return collapse_mean(p.belief)
@@ -160,7 +177,7 @@ function sample_particle(b::Belief, rng)
   u = rand(rng); c = 0.0
   @inbounds for i in eachindex(b.particles)
     c += b.weights[i]
-    c >= u && return b.particles[i]
+    b.weights[i] > 0 && c > u && return b.particles[i]
   end
   return b.particles[end]
 end
@@ -190,8 +207,46 @@ function rollout_value(p::BeliefPlanner, pomdp, s, rng)
   return total
 end
 
-leaf_value(p::BeliefPlanner, pomdp, b::Belief, rng) =
-  sum(rollout_value(p, pomdp, sample_particle(b, rng), rng) for _ in 1:p.n_leaf) / p.n_leaf
+function leaf_value(p::BeliefPlanner, pomdp, b::Belief, rng)
+  p.leaf === :state &&
+    return sum(rollout_value(p, pomdp, sample_particle(b, rng), rng) for _ in 1:p.n_leaf) / p.n_leaf
+  return sum(rollout_value_sensor(p, pomdp, sample_particle(b, rng), sample_particle(b, rng), rng)
+             for _ in 1:p.n_leaf) / p.n_leaf
+end
+
+# Sensor-limited leaves (paper/t1t2/probing-v1/PLAN.md, test of rival (c)). The
+# default leaves act on each particle's true state, which hands every view the
+# occluded mover's position for free. Here the rollout policy acts on what the
+# sensor would show: the ego's own state (odometry, always read), and each mover
+# only while the rack leaves line of sight. An occluded mover is taken from a
+# guess particle drawn independently from the same leaf belief and propagated
+# alongside; movers are dynamically independent of the ego (SPEC.md §3), and
+# the guess takes the true ego and in-sight mover fields every block, as a
+# filter would. Readings are noise-free and always detected: this removes only
+# the occluded-mover information. Two transitions per rollout block, not one.
+# A guess whose own transition terminates keeps its previous mover fields.
+sensed_view(s, g) = let vis = ntuple(k -> visible(s.se, s.sm[k], k), K_MOVERS)
+  (se = s.se, ve = s.ve, xe = s.xe, mp = g.mp,
+   sm = ntuple(k -> vis[k] ? s.sm[k] : g.sm[k], K_MOVERS),
+   vm = ntuple(k -> vis[k] ? s.vm[k] : g.vm[k], K_MOVERS),
+   xm = ntuple(k -> vis[k] ? s.xm[k] : g.xm[k], K_MOVERS),
+   vc = ntuple(k -> vis[k] ? s.vc[k] : g.vc[k], K_MOVERS))
+end
+
+function rollout_value_sensor(p::BeliefPlanner, pomdp, s, g, rng)
+  total = 0.0; disc = 1.0
+  for _ in 1:p.roll_h
+    g = sensed_view(s, g)
+    a = rollout_action(g)
+    sp = rand(rng, transition(pomdp, s, a))
+    total += disc * reward(pomdp, s, a, sp); disc *= DISCOUNT
+    isterminal(pomdp, sp) && break
+    gp = rand(rng, transition(pomdp, g, a))
+    isterminal(pomdp, gp) || (g = gp)
+    s = sp
+  end
+  return total
+end
 
 # Propagate EVERY particle through `a` once (one ensemble solve): exact
 # expected reward, exact termination mass (collision or goal), and the
@@ -206,7 +261,7 @@ function propagate(b::Belief, pomdp, a, rng)
     rbar += w * reward(pomdp, b.particles[i], a, sp)
     if isterminal(pomdp, sp)
       pterm += w
-    else
+    elseif w > 0
       push!(keep_p, sp); push!(keep_w, w)
     end
   end

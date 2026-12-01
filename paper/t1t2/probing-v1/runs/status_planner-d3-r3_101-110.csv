@@ -1,0 +1,11 @@
+policy,seed_index,status,first_unsupported_block,surviving_count,removed_terminal_mass,numerical_error,wall_s
+planner-d3-r3,101,complete,,,,,321.003534078598
+planner-d3-r3,102,complete,,,,,363.4055621623993
+planner-d3-r3,103,complete,,,,,299.56635093688965
+planner-d3-r3,104,complete,,,,,262.8233780860901
+planner-d3-r3,105,complete,,,,,275.1500368118286
+planner-d3-r3,106,complete,,,,,277.13050389289856
+planner-d3-r3,107,complete,,,,,299.343544960022
+planner-d3-r3,108,complete,,,,,246.82272505760193
+planner-d3-r3,109,complete,,,,,217.54252696037292
+planner-d3-r3,110,complete,,,,,206.54601907730103

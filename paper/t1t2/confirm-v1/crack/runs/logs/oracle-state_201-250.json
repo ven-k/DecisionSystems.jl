@@ -1,0 +1,10 @@
+{
+  "policy": "oracle-state",
+  "label": "oracle-state",
+  "salt": "0",
+  "first": 201,
+  "last": 250,
+  "started_unix": 1795592770.862682,
+  "exit_code": 0,
+  "elapsed_s": 298.54670572280884
+}

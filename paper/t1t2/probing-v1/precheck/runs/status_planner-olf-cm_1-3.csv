@@ -1,0 +1,4 @@
+policy,seed_index,status,first_unsupported_block,surviving_count,removed_terminal_mass,numerical_error,wall_s
+planner-olf-cm,1,complete,,,,,13.425113916397095
+planner-olf-cm,2,complete,,,,,9.668267965316772
+planner-olf-cm,3,complete,,,,,8.406816005706787

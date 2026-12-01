@@ -55,27 +55,52 @@ function propagate_particles(pomdp, particles::Vector, act)
   return sps
 end
 
-# One filter step: predict every particle through the action (one ensemble
-# solve), then reweight by the observation likelihood and resample if the
-# effective sample size drops.
-function update!(b::Belief, pomdp, a, o, rng)
+struct FilterSupportFailure <: Exception
+  surviving_count::Int
+  removed_terminal_mass::Float64
+end
+Base.showerror(io::IO, e::FilterSupportFailure) =
+  print(io, "observed survival has no particle support (survivors=", e.surviving_count,
+        ", removed_terminal_mass=", e.removed_terminal_mass, ")")
+
+terminal_mass(b::Belief, pomdp) =
+  sum(w for (p, w) in zip(b.particles, b.weights) if isterminal(pomdp, p); init=0.0)
+
+function observation_loglikelihood(a, sp, o)
+  a === :inspect || return o == NO_OBS ? 0.0 : -Inf
+  sigma = obs_sigma(sp.a)
+  return -0.5 * ((o - sp.a) / sigma)^2 - log(sigma) - 0.5log(2pi)
+end
+
+# Survival is observed independently of the sensor reading. Condition before
+# resampling; an impossible observation must never revive terminal particles.
+function condition_live!(b::Belief, pomdp, a, o; resample_rng=nothing)
+  removed = terminal_mass(b, pomdp)
+  support = count(i -> b.weights[i] > 0 && !isterminal(pomdp, b.particles[i]), eachindex(b.weights))
+  lw = [w > 0 && !isterminal(pomdp, sp) ? log(w) + observation_loglikelihood(a, sp, o) : -Inf
+        for (sp, w) in zip(b.particles, b.weights)]
+  any(isnan, lw) && error("nonfinite filter likelihood")
+  z = maximum(lw)
+  isfinite(z) || throw(FilterSupportFailure(support, removed))
+  b.weights .= exp.(lw .- z)
+  b.weights ./= sum(b.weights)
+  ess = 1 / sum(abs2, b.weights)
+  resampled = resample_rng !== nothing && ess < length(b.particles) / 2
+  resampled && resample!(b, resample_rng)
+  @assert terminal_mass(b, pomdp) == 0
+  return (removed_terminal_mass=removed, surviving_count=support, ess=ess,
+          resampled=resampled, terminal_mass=terminal_mass(b, pomdp), support_failure=false)
+end
+
+function update!(b::Belief, pomdp, a, o, rng; continuing::Bool)
+  continuing || return nothing  # terminal reward/outcome is recorded by the runner
+  @assert terminal_mass(b, pomdp) == 0 "terminal trajectory at a live decision root"
   sps = propagate_particles(pomdp, b.particles, a)
   @inbounds for i in eachindex(b.particles)
-    s = b.particles[i]
     sp = sps[i]
-    sp = (a = sp.a, C = sp.C * exp(C_ROUGHEN * randn(rng)))
-    b.particles[i] = sp
-    b.weights[i] *= pdf(observation(pomdp, s, a, sp), o)
+    b.particles[i] = (a=sp.a, C=sp.C * exp(C_ROUGHEN * randn(rng)))
   end
-  w = sum(b.weights)
-  if w <= 0 || !isfinite(w)              # likelihood underflow: reset to uniform
-    fill!(b.weights, 1 / length(b.weights))
-  else
-    b.weights ./= w
-    ess = 1 / sum(abs2, b.weights)
-    ess < length(b.particles) / 2 && resample!(b, rng)
-  end
-  return b
+  return condition_live!(b, pomdp, a, o; resample_rng=rng)
 end
 
 function resample!(b::Belief, rng)
@@ -85,7 +110,7 @@ function resample!(b::Belief, rng)
   newp = similar(b.particles)
   i = 1
   for j in 1:n
-    while positions[j] > cumw[i]; i += 1; end
+    while i < n && (positions[j] >= cumw[i] || b.weights[i] == 0); i += 1; end
     newp[j] = b.particles[i]
   end
   b.particles = newp

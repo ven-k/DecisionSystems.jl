@@ -67,8 +67,9 @@ end
 
 decide(p::POMCPOWPolicy, pomdp, rng) = POMDPs.action(p.planner, p.belief)
 
-function observe!(p::POMCPOWPolicy, pomdp, a, o, rng)
-  st = update!(p.belief, pomdp, a, o, rng)
+function observe!(p::POMCPOWPolicy, pomdp, a, o, rng, continuing::Bool)
+  continuing || return nothing
+  st = update!(p.belief, pomdp, a, o, rng; continuing=continuing)
   push!(p.filter_log, (mp_mean = mean_mp(p.belief), mp_sd = sd_mp(p.belief), st...))
   return nothing
 end
@@ -76,4 +77,4 @@ end
 POLICY_MAKERS["pomcpow"]   = () -> POMCPOWPolicy(:stock)
 POLICY_MAKERS["pomcpow-h"] = () -> POMCPOWPolicy(:heuristic)
 
-paired_main()
+abspath(PROGRAM_FILE) == (@__FILE__) && paired_main()

@@ -1,0 +1,105 @@
+{
+  "baseline": "b84f80a328cb2aea6d3905f492517ffde87dccb2",
+  "date": "2026-11-19",
+  "environment": "WareHouse/warehouse_robots/env",
+  "julia": "1.12.6",
+  "baseline_hashes": {
+    "examples/crack_inspection/model.jl": "c1166f465aa4cf755fabf36d06d50a2fd9dc45eac34d443525de16566b5c7137",
+    "examples/crack_inspection/filter.jl": "7439bfe5b8f3cf902d96acf37e8c95e14fee2c6216d620fbfff83e2e5c2533fb",
+    "examples/crack_inspection/policies.jl": "5c09b4e94528a26ff2560bc090ba35e960bb4dc8d2eda68ef94b0b269dca0bf3",
+    "examples/crack_inspection/run.jl": "cb9f9a007086f11ae4a88d530494a1271a7958fe2ba43908d2091bfcf657da02",
+    "WareHouse/warehouse_robots/env/Project.toml": "9adc4bfffb700b09d6f2ef08c0287ae2e09579112d8e797210e188b943b9d09d",
+    "WareHouse/warehouse_robots/env/Manifest.toml": "a54c8df76172257b603027f9a62df83bf7e2af3c24f6e7cea9ff97757c565e7c",
+    "WareHouse/warehouse_robots/env-pomcpow/Project.toml": "418d70d580f0da96ffd0054f642fdce773111cc5b2520b42b2d952ef022a19ab",
+    "WareHouse/warehouse_robots/env-pomcpow/Manifest.toml": "68de558bbc8c603a46147c58f6a937dd5236a52249897cdc00ab13e70fac74f4"
+  },
+  "original_git_status": " M .gitignore\n M Manifest.toml\n M Project.toml\n M examples/tank.jl\n M paper/t1t2/CLAIMS-FIX-PLAN.md\n?? .github/\n?? .vscode/\n?? AGENT-BRIEF.md\n?? CITATION.cff\n?? CONTRIBUTING.md\n?? LICENSE\n?? NewLib/\n?? WareHouse/.dyad_compile.log\n?? WareHouse/.vscode/\n?? docs/\n?? generated/\n?? juliacon-talk/\n?? paper/HANDOFF.md\n?? paper/PAPER-B-OUTLINE.md\n?? paper/RELEASE-CHECKLIST.md\n?? paper/T4-IDIOM-MATERIALS.md\n?? paper/THEME-PLAN.md\n?? paper/VENUES.md\n?? paper/decisions/\n?? paper/figures/\n?? paper/interop/\n?? paper/perf-hidden-api.md\n?? paper/perf-pool-mtk.md\n?? paper/scripts/\n?? paper/style/\n?? paper/t1t2/corrected-v1/\n?? talk/\n?? tech-paper-reference.zip\n?? tech-paper-reference/\n?? temp-animfix-8f2a/\n?? temp-perfbench-3k9d/\n?? temp-qrgen-a7c3/\n",
+  "seeds": {
+    "base": 20260806,
+    "first": 1,
+    "last": 200
+  },
+  "salts": [
+    "0",
+    "11400714819323198485"
+  ],
+  "primary_comparisons": [
+    "planner - ce-mean",
+    "planner - planner-olf-cm"
+  ],
+  "primary_rule": "positive paired mean AND Holm-adjusted two-sided p < 0.05; family of two",
+  "bootstrap_resamples": 20000,
+  "analysis_rng_seed": 1,
+  "policies": [
+    "planner",
+    "planner-olf",
+    "planner-olf-cm",
+    "ce-mean",
+    "ce-map",
+    "prior-c",
+    "oracle-c",
+    "oracle-state"
+  ],
+  "known_c": "one 200-seed diagnostic pass",
+  "incumbents": {
+    "periodic": [
+      2,
+      0.004
+    ],
+    "always-inspect": 0.01
+  },
+  "status": "complete",
+  "completed_utc": "2026-11-19T09:54:07.298486+00:00",
+  "corrected_suites": {
+    "crack": {
+      "manifest": "crack/manifest.json",
+      "code_revision": "b84f80a328cb2aea6d3905f492517ffde87dccb2+worktree-sha256:57928b1cf97951b90a150cec374f170f75147cf062dc95737b4286f7925e5f4c",
+      "completed_belief_episodes": 3200,
+      "unrecovered_support_failures": 0,
+      "numerical_errors": 0,
+      "diagnostics": {
+        "recovered_depletion_events": 9,
+        "affected_episodes": 9,
+        "decisions": 204659,
+        "max_live_root_terminal_mass": 0.0,
+        "known_c_mismatches": 0,
+        "known_c_comparisons": 400,
+        "status": "validated"
+      }
+    },
+    "warehouse": {
+      "manifest": "warehouse/manifest.json",
+      "code_revision": "b84f80a328cb2aea6d3905f492517ffde87dccb2+worktree-sha256:6bd39bafdf0f981a5d8d5cc1c114098679265ac48e448a368a189b0277fe2741",
+      "completed_belief_episodes": 6200,
+      "unrecovered_support_failures": 0,
+      "numerical_errors": 0,
+      "diagnostics": {
+        "decisions": 133555,
+        "max_live_root_terminal_mass": 0,
+        "revived_trajectories": 0,
+        "recovered_depletion_events": 3,
+        "affected_episodes": 3,
+        "min_recovery_ess": 1.0940592573662253,
+        "unchanged_complete_mask_only_episodes": 800,
+        "status": "validated"
+      }
+    }
+  },
+  "known_c_diagnostic_episodes": 200,
+  "known_c_oracle_comparisons": 400,
+  "focused_tests_passed": 992,
+  "historical_results_unchanged": true,
+  "post_run_comment_edits": "post_run_comment_edits.json",
+  "analysis_manifests": [
+    "crack/analysis_manifest.json",
+    "warehouse/analysis_manifest.json"
+  ],
+  "scorecard": "SCORECARD.md",
+  "editorial_sha256": {
+    "paper/t1t2/CLAIMS-FIX-PLAN.md": "524a8b673728f53e1918cf00d0434910b456b9760b15561d31c1f946ee49789d",
+    "paper/t1t2/CLAIMS-REVIEW.md": "47599b2608349c70fb7888b1ab96f3c194a00ccea3aa7377d88173fdbb2bf861",
+    "paper/t1t2/OPEN-WORK.md": "3c0887383f65b4b280df2fa4c5955908880aa2ef6ba880d9a3f903a958ebe253",
+    "paper/THEME-PLAN.md": "a00975ec1d33286a8bd7e5e78d6e132dae98163dc18fe72511993ec51f89b892",
+    "juliacon-talk/CAPABILITIES.md": "54f9154c74ab0edad3cccfd66c8ec902f088a991cb57f447df05daf832a07191"
+  }
+}

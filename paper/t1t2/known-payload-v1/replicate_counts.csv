@@ -1,0 +1,7 @@
+label,complete,collisions,goals,decisions,updates,recoveries,recovered_episodes
+known-payload,200,0,200,4435,4235,0,0
+planner,200,4,196,4395,4195,0,0
+known-payload-r2,200,0,200,4453,4253,0,0
+planner-r2,200,3,197,4381,4181,0,0
+known-payload-r3,200,0,200,4431,4231,0,0
+planner-r3,200,6,194,4338,4138,0,0

@@ -1,0 +1,13 @@
+{
+  "policy": "pomcpow",
+  "label": "pomcpow",
+  "salt": "0",
+  "first": 101,
+  "last": 150,
+  "environment": "WareHouse/warehouse_robots/env-pomcpow",
+  "project_sha256": "418d70d580f0da96ffd0054f642fdce773111cc5b2520b42b2d952ef022a19ab",
+  "manifest_sha256": "68de558bbc8c603a46147c58f6a937dd5236a52249897cdc00ab13e70fac74f4",
+  "started_unix": 1795080416.4728384,
+  "elapsed_s": 362.4488310813904,
+  "exit_code": 0
+}

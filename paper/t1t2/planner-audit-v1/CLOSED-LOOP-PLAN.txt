@@ -1,0 +1,15 @@
+Post-hoc engineering check. Use all 200 already inspected fresh-batch components
+(201–400), ordinary policy salts 0 and 11400714819323198485. This is not a new
+confirmation. Freeze the diagnostic before launching any closed-loop outcomes.
+1. Replan with the event callback writing exactly A_CRIT and then terminating.
+   Reuse the archived full planner, search defaults, filter and recovery.
+2. On the same corrected physical model run the frozen periodic(2,0.004) rule.
+3. Change the full planner's belief estimator only: 8192 midpoint quantiles
+   of the material-rate prior, exact discrete Bayes updates using observed
+   survival and inspection readings, no jitter, represent at each root with
+   50 equal-weight midpoint posterior quantiles. Search, leaf policy and
+   exploration budget unchanged. No access to the hidden state. Policy RNG
+   consumption changes because this estimator is deterministic.
+Compare all three on return and rupture. Average replicates within seed;
+paired t interval on return and whole-seed bootstrap interval on rupture.
+Report each arm even if worse. Do not overwrite any manuscript evidence.
