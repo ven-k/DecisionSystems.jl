@@ -68,7 +68,13 @@ end
 
 terminal_fn(s) = s.a >= A_CRIT
 
-const RUPTURE_CB = ContinuousCallback((u, t, integ) -> u[1] - A_CRIT, terminate!)
+# The event solver may locate the crossing a few rounding units below A_CRIT; write the absorbing
+# length so that the reward and the terminal test, which compare lengths exactly, see the rupture.
+function rupture!(integ)
+  set_state!(integ, 1, A_CRIT)
+  terminate!(integ)
+end
+const RUPTURE_CB = ContinuousCallback((u, t, integ) -> u[1] - A_CRIT, rupture!)
 
 const INITIAL_STATE = ImplicitDistribution() do rng
   C = C0 * exp(C_SCATTER * randn(rng))

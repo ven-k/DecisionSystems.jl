@@ -1,5 +1,7 @@
 # Paired comparisons
 
+> **Superseded for the crack rows.** These crack episodes were recorded before the rupture callback wrote the critical length (`examples/crack_inspection/model.jl`): the event could stop a few rounding units below 50 mm, the reward and terminal test compare lengths exactly, and some ruptures went unrecorded. The crack rows below are kept as archived and are not cited. The corrected comparison is in "Value of caution and inspection in belief-space planning" (commit 1ad762a, branch `caution-and-inspection`). The warehouse rows are unaffected.
+
 Each interval uses 200 environment seeds. The planners' replicates are averaged within each seed. Risk intervals resample whole seeds 20,000 times. The tuned controls used the same seeds.
 
 | First policy minus second | Mean return difference [95% CI] | Collision or rupture difference in percentage points [95% CI] |
